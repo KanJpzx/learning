@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -44,6 +45,7 @@ public class LilyPads extends BushBlock {
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
         FluidState fluidstate = level.getFluidState(pos);
         FluidState fluidstate1 = level.getFluidState(pos.above());
-        return (fluidstate.getType() == Fluids.WATER || state.getBlock() instanceof IceBlock) && fluidstate1.getType() == Fluids.EMPTY;
+        // any water in the #minecraft:water tag — vanilla water AND Streams: Reflowing river/lake water
+        return (fluidstate.is(FluidTags.WATER) || state.getBlock() instanceof IceBlock) && fluidstate1.getType() == Fluids.EMPTY;
     }
 }

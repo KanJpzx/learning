@@ -3,7 +3,6 @@
   "biomes": [
     "minecraft:plains",
     "minecraft:sunflower_plains",
-    "minecraft:snowy_plains",
     "minecraft:desert",
     "minecraft:swamp",
     "minecraft:mangrove_swamp",
@@ -15,7 +14,7 @@
     "minecraft:old_growth_pine_taiga",
     "minecraft:old_growth_spruce_taiga",
     "minecraft:taiga",
-    "minecraft:snowy_taiga",
+    "meowskis:pine_forest",
     "minecraft:savanna",
     "minecraft:savanna_plateau",
     "minecraft:jungle",
@@ -24,9 +23,6 @@
     "minecraft:badlands",
     "minecraft:eroded_badlands",
     "minecraft:cherry_grove",
-    "minecraft:grove",
-    "minecraft:river",
-    "minecraft:snowy_beach",
     "minecraft:stony_shore",
     "minecraft:mushroom_fields"
   ],

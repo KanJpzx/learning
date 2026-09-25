@@ -1,11 +1,11 @@
 {
-  "feature": "minecraft:patch_tall_grass",
+  "feature": "meowskis:tall_grass_clump",
   "placement": [
     {
       "type": "minecraft:count",
       "count": {
         "type": "minecraft:uniform",
-        "max_inclusive": 1,
+        "max_inclusive": 3,
         "min_inclusive": 1
       }
     },

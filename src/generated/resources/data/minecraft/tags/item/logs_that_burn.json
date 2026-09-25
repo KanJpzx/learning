@@ -3,6 +3,14 @@
     "meowskis:willow_log",
     "meowskis:willow_wood",
     "meowskis:stripped_willow_wood",
-    "meowskis:stripped_willow_log"
+    "meowskis:stripped_willow_log",
+    "meowskis:swamp_oak_log",
+    "meowskis:swamp_oak_wood",
+    "meowskis:stripped_swamp_oak_log",
+    "meowskis:stripped_swamp_oak_wood",
+    "meowskis:pine_log",
+    "meowskis:pine_wood",
+    "meowskis:stripped_pine_log",
+    "meowskis:stripped_pine_wood"
   ]
 }

@@ -12,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
@@ -55,7 +56,7 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(ModBlocks.WILLOW_PLANKS.get());
         this.dropSelf(ModBlocks.WILLOW_SAPLING.get());
         this.dropSelf(ModBlocks.WILLOW_STAIRS.get());
-        this.dropSelf(ModBlocks.WILLOW_SLAB.get());
+        this.add(ModBlocks.WILLOW_SLAB.get(), this::createSlabItemTable); // double slab drops 2
 
         this.dropSelf(ModBlocks.WILLOW_FENCE.get());
         this.dropSelf(ModBlocks.WILLOW_FENCE_GATE.get());
@@ -65,8 +66,8 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(ModBlocks.WILLOW_PRESSURE_PLATE.get());
         this.dropSelf(ModBlocks.WILLOW_BUTTON.get());
 
-        this.dropSelf(ModBlocks.FOREST_MOSS.get());
-        this.dropSelf(ModBlocks.FOREST_MOSS_CARPET.get());
+        this.dropSelf(ModBlocks.THICK_MOSS.get());
+        this.dropSelf(ModBlocks.THICK_MOSS_CARPET.get());
         this.dropSelf(ModBlocks.LILY_PADS.get());
 
         this.add(ModBlocks.CATTAILS.get(),
@@ -81,6 +82,55 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
 
         this.add(ModBlocks.WILLOW_LEAVES.get(), block ->
                 createLeavesDrops(block, ModBlocks.WILLOW_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
+
+        // willow extras (wall signs use dropsLike → they share the standing sign's table)
+        this.dropSelf(ModBlocks.WILLOW_SIGN.get());
+        this.dropSelf(ModBlocks.WILLOW_HANGING_SIGN.get());
+        this.dropPottedContents(ModBlocks.POTTED_WILLOW_SAPLING.get());
+
+        // swamp oak
+        this.dropSelf(ModBlocks.SWAMP_OAK_LOG.get());
+        this.dropSelf(ModBlocks.SWAMP_OAK_WOOD.get());
+        this.dropSelf(ModBlocks.STRIPPED_SWAMP_OAK_LOG.get());
+        this.dropSelf(ModBlocks.STRIPPED_SWAMP_OAK_WOOD.get());
+        this.dropSelf(ModBlocks.SWAMP_OAK_PLANKS.get());
+        this.dropSelf(ModBlocks.SWAMP_OAK_STAIRS.get());
+        this.add(ModBlocks.SWAMP_OAK_SLAB.get(), this::createSlabItemTable); // double slab drops 2
+        this.dropSelf(ModBlocks.SWAMP_OAK_FENCE.get());
+        this.dropSelf(ModBlocks.SWAMP_OAK_FENCE_GATE.get());
+        this.add(ModBlocks.SWAMP_OAK_DOOR.get(), this::createDoorTable);
+        this.dropSelf(ModBlocks.SWAMP_OAK_TRAPDOOR.get());
+        this.dropSelf(ModBlocks.SWAMP_OAK_PRESSURE_PLATE.get());
+        this.dropSelf(ModBlocks.SWAMP_OAK_BUTTON.get());
+        this.dropSelf(ModBlocks.SWAMP_OAK_SAPLING.get());
+        this.dropPottedContents(ModBlocks.POTTED_SWAMP_OAK_SAPLING.get());
+        this.add(ModBlocks.SWAMP_OAK_LEAVES.get(), block ->
+                createLeavesDrops(block, ModBlocks.SWAMP_OAK_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
+        this.dropSelf(ModBlocks.SWAMP_OAK_SIGN.get());
+        this.dropSelf(ModBlocks.SWAMP_OAK_HANGING_SIGN.get());
+        // pine
+        this.dropSelf(ModBlocks.PINE_LOG.get());
+        this.dropSelf(ModBlocks.PINE_WOOD.get());
+        this.dropSelf(ModBlocks.STRIPPED_PINE_LOG.get());
+        this.dropSelf(ModBlocks.STRIPPED_PINE_WOOD.get());
+        this.dropSelf(ModBlocks.PINE_PLANKS.get());
+        this.dropSelf(ModBlocks.PINE_STAIRS.get());
+        this.add(ModBlocks.PINE_SLAB.get(), this::createSlabItemTable); // double slab drops 2
+        this.dropSelf(ModBlocks.PINE_FENCE.get());
+        this.dropSelf(ModBlocks.PINE_FENCE_GATE.get());
+        this.add(ModBlocks.PINE_DOOR.get(), this::createDoorTable);
+        this.dropSelf(ModBlocks.PINE_TRAPDOOR.get());
+        this.dropSelf(ModBlocks.PINE_PRESSURE_PLATE.get());
+        this.dropSelf(ModBlocks.PINE_BUTTON.get());
+        this.dropSelf(ModBlocks.PINE_SAPLING.get());
+        this.dropPottedContents(ModBlocks.POTTED_PINE_SAPLING.get());
+        // autumn oak leaves drop like oak leaves: oak saplings, sticks and apples
+        this.add(ModBlocks.AUTUMN_OAK_LEAVES.get(), block ->
+                createOakLeavesDrops(block, Blocks.OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
+        this.add(ModBlocks.PINE_LEAVES.get(), block ->
+                createLeavesDrops(block, ModBlocks.PINE_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
+        this.dropSelf(ModBlocks.PINE_SIGN.get());
+        this.dropSelf(ModBlocks.PINE_HANGING_SIGN.get());
     }
 
 

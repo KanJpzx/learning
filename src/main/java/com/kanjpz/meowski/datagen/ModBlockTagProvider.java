@@ -26,7 +26,19 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 .add(ModBlocks.STRIPPED_WILLOW_WOOD.get())
                 .add(ModBlocks.STRIPPED_WILLOW_LOG.get());
         this.tag(BlockTags.MINEABLE_WITH_HOE)
-                .add(ModBlocks.FOREST_MOSS.get());
+                .add(ModBlocks.THICK_MOSS.get())
+                .add(ModBlocks.THICK_MOSS_CARPET.get()); // like vanilla moss carpet
+
+        // counts as dirt → grass, flowers, ferns, saplings, sweet berries etc. can grow on it
+        // (and because vanilla #moss_replaceable includes #dirt, both mosses can spread over it)
+        this.tag(BlockTags.DIRT)
+                .add(ModBlocks.THICK_MOSS.get());
+
+        // snow-logged plants: shovel mines them fast, and #snow makes the grass block under them use its snowy sides
+        this.tag(BlockTags.MINEABLE_WITH_SHOVEL)
+                .add(ModBlocks.SNOWY_PLANT.get());
+        this.tag(BlockTags.SNOW)
+                .add(ModBlocks.SNOWY_PLANT.get());
 
         this.tag(BlockTags.PLANKS)
                 .add(ModBlocks.WILLOW_PLANKS.get());
@@ -78,5 +90,67 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                         ModBlocks.WILLOW_BUTTON.get()
                 );
 
+        // ---------------- signs & pots (willow + swamp oak) ----------------
+        this.tag(BlockTags.STANDING_SIGNS).add(ModBlocks.WILLOW_SIGN.get(), ModBlocks.SWAMP_OAK_SIGN.get(), ModBlocks.PINE_SIGN.get());
+        this.tag(BlockTags.WALL_SIGNS).add(ModBlocks.WILLOW_WALL_SIGN.get(), ModBlocks.SWAMP_OAK_WALL_SIGN.get(), ModBlocks.PINE_WALL_SIGN.get());
+        this.tag(BlockTags.CEILING_HANGING_SIGNS).add(ModBlocks.WILLOW_HANGING_SIGN.get(), ModBlocks.SWAMP_OAK_HANGING_SIGN.get(), ModBlocks.PINE_HANGING_SIGN.get());
+        this.tag(BlockTags.WALL_HANGING_SIGNS).add(ModBlocks.WILLOW_WALL_HANGING_SIGN.get(), ModBlocks.SWAMP_OAK_WALL_HANGING_SIGN.get(), ModBlocks.PINE_WALL_HANGING_SIGN.get());
+        this.tag(BlockTags.FLOWER_POTS).add(ModBlocks.POTTED_WILLOW_SAPLING.get(), ModBlocks.POTTED_SWAMP_OAK_SAPLING.get());
+        this.tag(BlockTags.MINEABLE_WITH_AXE).add(
+                ModBlocks.WILLOW_SIGN.get(), ModBlocks.WILLOW_WALL_SIGN.get(),
+                ModBlocks.WILLOW_HANGING_SIGN.get(), ModBlocks.WILLOW_WALL_HANGING_SIGN.get());
+
+        // ---------------- swamp oak ----------------
+        this.tag(BlockTags.LOGS_THAT_BURN).add(
+                ModBlocks.SWAMP_OAK_LOG.get(), ModBlocks.SWAMP_OAK_WOOD.get(),
+                ModBlocks.STRIPPED_SWAMP_OAK_LOG.get(), ModBlocks.STRIPPED_SWAMP_OAK_WOOD.get());
+        this.tag(BlockTags.PLANKS).add(ModBlocks.SWAMP_OAK_PLANKS.get());
+        this.tag(BlockTags.WOODEN_STAIRS).add(ModBlocks.SWAMP_OAK_STAIRS.get());
+        this.tag(BlockTags.WOODEN_SLABS).add(ModBlocks.SWAMP_OAK_SLAB.get());
+        this.tag(BlockTags.WOODEN_FENCES).add(ModBlocks.SWAMP_OAK_FENCE.get());
+        this.tag(BlockTags.FENCE_GATES).add(ModBlocks.SWAMP_OAK_FENCE_GATE.get());
+        this.tag(BlockTags.WOODEN_DOORS).add(ModBlocks.SWAMP_OAK_DOOR.get());
+        this.tag(BlockTags.WOODEN_TRAPDOORS).add(ModBlocks.SWAMP_OAK_TRAPDOOR.get());
+        this.tag(BlockTags.WOODEN_PRESSURE_PLATES).add(ModBlocks.SWAMP_OAK_PRESSURE_PLATE.get());
+        this.tag(BlockTags.WOODEN_BUTTONS).add(ModBlocks.SWAMP_OAK_BUTTON.get());
+        this.tag(BlockTags.SAPLINGS).add(ModBlocks.SWAMP_OAK_SAPLING.get());
+        this.tag(BlockTags.LEAVES).add(ModBlocks.SWAMP_OAK_LEAVES.get());
+        this.tag(BlockTags.MINEABLE_WITH_HOE).add(ModBlocks.SWAMP_OAK_LEAVES.get());
+        this.tag(BlockTags.MINEABLE_WITH_AXE).add(
+                ModBlocks.SWAMP_OAK_LOG.get(), ModBlocks.SWAMP_OAK_WOOD.get(),
+                ModBlocks.STRIPPED_SWAMP_OAK_LOG.get(), ModBlocks.STRIPPED_SWAMP_OAK_WOOD.get(),
+                ModBlocks.SWAMP_OAK_PLANKS.get(), ModBlocks.SWAMP_OAK_STAIRS.get(), ModBlocks.SWAMP_OAK_SLAB.get(),
+                ModBlocks.SWAMP_OAK_FENCE.get(), ModBlocks.SWAMP_OAK_FENCE_GATE.get(),
+                ModBlocks.SWAMP_OAK_DOOR.get(), ModBlocks.SWAMP_OAK_TRAPDOOR.get(),
+                ModBlocks.SWAMP_OAK_PRESSURE_PLATE.get(), ModBlocks.SWAMP_OAK_BUTTON.get(),
+                ModBlocks.SWAMP_OAK_SIGN.get(), ModBlocks.SWAMP_OAK_WALL_SIGN.get(),
+                ModBlocks.SWAMP_OAK_HANGING_SIGN.get(), ModBlocks.SWAMP_OAK_WALL_HANGING_SIGN.get());
+        // ---------------- pine ----------------
+        this.tag(BlockTags.LOGS_THAT_BURN).add(
+                ModBlocks.PINE_LOG.get(), ModBlocks.PINE_WOOD.get(),
+                ModBlocks.STRIPPED_PINE_LOG.get(), ModBlocks.STRIPPED_PINE_WOOD.get());
+        this.tag(BlockTags.PLANKS).add(ModBlocks.PINE_PLANKS.get());
+        this.tag(BlockTags.WOODEN_STAIRS).add(ModBlocks.PINE_STAIRS.get());
+        this.tag(BlockTags.WOODEN_SLABS).add(ModBlocks.PINE_SLAB.get());
+        this.tag(BlockTags.WOODEN_FENCES).add(ModBlocks.PINE_FENCE.get());
+        this.tag(BlockTags.FENCE_GATES).add(ModBlocks.PINE_FENCE_GATE.get());
+        this.tag(BlockTags.WOODEN_DOORS).add(ModBlocks.PINE_DOOR.get());
+        this.tag(BlockTags.WOODEN_TRAPDOORS).add(ModBlocks.PINE_TRAPDOOR.get());
+        this.tag(BlockTags.WOODEN_PRESSURE_PLATES).add(ModBlocks.PINE_PRESSURE_PLATE.get());
+        this.tag(BlockTags.WOODEN_BUTTONS).add(ModBlocks.PINE_BUTTON.get());
+        this.tag(BlockTags.SAPLINGS).add(ModBlocks.PINE_SAPLING.get());
+        this.tag(BlockTags.LEAVES).add(ModBlocks.PINE_LEAVES.get());
+        this.tag(BlockTags.MINEABLE_WITH_HOE).add(ModBlocks.PINE_LEAVES.get());
+        this.tag(BlockTags.LEAVES).add(ModBlocks.AUTUMN_OAK_LEAVES.get());
+        this.tag(BlockTags.MINEABLE_WITH_HOE).add(ModBlocks.AUTUMN_OAK_LEAVES.get());
+        this.tag(BlockTags.MINEABLE_WITH_AXE).add(
+                ModBlocks.PINE_LOG.get(), ModBlocks.PINE_WOOD.get(),
+                ModBlocks.STRIPPED_PINE_LOG.get(), ModBlocks.STRIPPED_PINE_WOOD.get(),
+                ModBlocks.PINE_PLANKS.get(), ModBlocks.PINE_STAIRS.get(), ModBlocks.PINE_SLAB.get(),
+                ModBlocks.PINE_FENCE.get(), ModBlocks.PINE_FENCE_GATE.get(),
+                ModBlocks.PINE_DOOR.get(), ModBlocks.PINE_TRAPDOOR.get(),
+                ModBlocks.PINE_PRESSURE_PLATE.get(), ModBlocks.PINE_BUTTON.get(),
+                ModBlocks.PINE_SIGN.get(), ModBlocks.PINE_WALL_SIGN.get(),
+                ModBlocks.PINE_HANGING_SIGN.get());
     }
 }

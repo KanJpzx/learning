@@ -3,6 +3,9 @@
   "biomes": [
     "minecraft:forest",
     "minecraft:birch_forest",
+    "minecraft:birch_forest",
+    "minecraft:taiga",
+    "meowskis:pine_forest",
     "minecraft:taiga"
   ],
   "features": "meowskis:forest_floor_mix",

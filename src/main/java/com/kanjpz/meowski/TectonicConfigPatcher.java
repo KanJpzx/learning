@@ -14,13 +14,85 @@ import java.util.regex.Pattern;
 public class TectonicConfigPatcher {
 
     // Add/adjust any key here — value is written exactly as-is into the JSON.
+    // Sourced from your tuned tectonic.json (not the Midgard reference
+    // screenshots). minor_version is deliberately excluded — Tectonic
+    // manages that field itself for config migrations.
+    // Caveat: this patches by key name only, not by section. If a future
+    // Tectonic config version reuses the same key name in two different
+    // sections with different intended values, only the first match in the
+    // file gets patched - checked against the current schema, no collisions.
     private static final Map<String, String> DESIRED_VALUES = new LinkedHashMap<>();
     static {
-        DESIRED_VALUES.put("ultrasmooth", "true");
-        DESIRED_VALUES.put("vertical_scale", "0.85");
+        // biomes
+        // 2026-11-22 smooth climate: single-octave noise (data/minecraft/worldgen/noise), 2x larger (scale 0.25 -> 0.12),
+        // multiplier 1.9 restores the value spread so Frozen / Dry still get their share. Simulated in scratch climsim.
+        // 2026-11-26: back to 0.25 (still single octave = smooth edges): at 0.12 there were only ~3 Frozen regions per
+        // 17k x 17k blocks, so snow / jungle were often 6-9k away. At 0.25 every group is ~1-1.4k away (90%: under
+        // 2.2-3k, worst ~4.6k), simulated in scratch climsim/Sim6.java.
+        // 2026-11-27: bigger, more varied groups that are still close: scale 0.2, multiplier 2.2, plus a weak second
+        // octave (0.3) in temperature / vegetation for irregular region shapes. Frozen ~17%, Dry ~11%, Tropical ~12%,
+        // Swamps ~7%; each typically 1-1.8k away, 90% within ~2.7-3.8k (scratch climsim/Sim7.java).
+        // 2026-11-27 v6.15: everything ~3x bigger (user: biomes felt too small / chaotic; groups may be further apart):
+        // scale 0.2 -> 0.067. Region noises (GenClimate SIZE), patches (ZoneWobble) and continents scaled with it.
+        DESIRED_VALUES.put("temperature_multiplier", "2.2");
+        DESIRED_VALUES.put("temperature_offset", "0.0");
+        DESIRED_VALUES.put("temperature_scale", "0.067");
+        DESIRED_VALUES.put("vegetation_multiplier", "2.2");
+        DESIRED_VALUES.put("vegetation_offset", "0.0");
+        DESIRED_VALUES.put("vegetation_scale", "0.067");
+
+        // caves
+        DESIRED_VALUES.put("carvers_enabled", "true");
+        DESIRED_VALUES.put("cheese_additive", "0.27");
+        DESIRED_VALUES.put("cheese_enabled", "true");
+        DESIRED_VALUES.put("depth_cutoff_size", "0.1");
+        DESIRED_VALUES.put("depth_cutoff_start", "0.1");
+        DESIRED_VALUES.put("noodle_additive", "-0.075");
+        DESIRED_VALUES.put("noodle_enabled", "true");
+        DESIRED_VALUES.put("ore_fix", "false");
+        DESIRED_VALUES.put("spaghetti_enabled", "true");
+
+        // continents
+        DESIRED_VALUES.put("continents_scale", "0.15"); // unused: the continent noise is replaced by meowskis:continents (continents_noise.json)
+        DESIRED_VALUES.put("erosion_scale", "0.18"); // thicker, smoother mountain ranges (was 0.25)
         DESIRED_VALUES.put("flat_terrain_skew", "0.3");
-        DESIRED_VALUES.put("ocean_depth", "-0.3");
+        DESIRED_VALUES.put("jungle_pillars", "true");
+        DESIRED_VALUES.put("ocean_offset", "-0.8");
+        DESIRED_VALUES.put("ridge_scale", "0.2"); // lower = wider rivers (2026-11-22: 0.25 -> 0.2)
+        DESIRED_VALUES.put("river_ice", "false");
+        DESIRED_VALUES.put("river_lanterns", "false");
+        DESIRED_VALUES.put("rolling_hills", "false");
+        DESIRED_VALUES.put("underground_rivers", "true");
+
+        // experimental
+        DESIRED_VALUES.put("alternate_continents_scaling", "true");
+        DESIRED_VALUES.put("alternate_erosion_scaling", "true");
+        DESIRED_VALUES.put("improved_jungle_pillars", "true");
+
+        // general
+        DESIRED_VALUES.put("mod_enabled", "true");
+        DESIRED_VALUES.put("snow_start_offset", "128");
+
+        // global_terrain
+        // 2026-11-22 height: peaks well above the clouds (Y 192). Mountains ~Y 280-320, lowlands barely change.
+        DESIRED_VALUES.put("elevation_boost", "0.7");
+        DESIRED_VALUES.put("lava_tunnels", "true");
+        DESIRED_VALUES.put("max_y", "448");
+        DESIRED_VALUES.put("min_y", "-64");
+        DESIRED_VALUES.put("ultrasmooth", "true");
+        DESIRED_VALUES.put("vertical_scale", "1.25");
+
+        // islands
+        DESIRED_VALUES.put("enabled", "false");
+        DESIRED_VALUES.put("noise_multiplier", "1.0");
+        DESIRED_VALUES.put("noise_offset", "0.0");
+        DESIRED_VALUES.put("noise_scale", "0.11");
+
+        // oceans
         DESIRED_VALUES.put("deep_ocean_depth", "-0.5");
+        DESIRED_VALUES.put("monument_offset", "-30");
+        DESIRED_VALUES.put("ocean_depth", "-0.3");
+        DESIRED_VALUES.put("remove_frozen_ocean_ice", "false");
     }
 
     public static void applyDesiredSettings() {

@@ -115,6 +115,63 @@ new CherryTrunkPlacer(
 
 ---
 
+## CUSTOM TRUNK PLACERS (this mod — `com.kanjpz.meowski.worldgen.tree`)
+
+These are our own. They work like the vanilla ones (just paste into the `TreeConfigurationBuilder`),
+and every branch end gets its own leaf clump from whatever foliage placer you pick.
+Small clump placers (BlobFoliagePlacer, FancyFoliagePlacer, MegaJungleFoliagePlacer) look best.
+Don't use cone placers like MegaPineFoliagePlacer / SpruceFoliagePlacer with them — those make a
+whole cone on EVERY branch end.
+
+Needs imports: `EnglishOakTrunkPlacer` / `TwoSectionTrunkPlacer`, plus `UniformFloat`.
+
+### EnglishOakTrunkPlacer — big spreading English oak (used by dark oak)
+Straight 1x1 or 2x2 trunk; long crooked limbs come off its upper part and spread in ALL
+directions (some steep, some almost sideways), and can fork in two.
+```java
+new EnglishOakTrunkPlacer(
+        5,                            // baseHeight   — trunk height
+        2,                            // heightRandA  — + 0..this
+        1,                            // heightRandB  — + 0..this
+        UniformInt.of(1, 2),          // trunkWidth   — 1 = 1x1, 2 = 2x2 (max 2), UniformInt.of(1, 2) = mixed
+        UniformInt.of(5, 7),          // branchCount  — how many main limbs
+        UniformInt.of(3, 5),          // branchLength — blocks each limb sticks out of the trunk (fork arms: 2..max of this)
+        0.4F,                         // branchStart  — 0-1: lowest limb starts at this part of the trunk (0.4 = 40% up)
+        UniformFloat.of(0.1F, 1.2F),  // branchRise   — climb per block outward: 0 = flat, 1 = 45°, 2 = steep (random per limb)
+        0.8F);                        // forkChance   — 0-1: chance a limb splits in two somewhere along it
+```
+Pairs well with: `new FancyFoliagePlacer(ConstantInt.of(2), ConstantInt.of(2), 4)`
+
+### TwoSectionTrunkPlacer — bare trunk (A) + branched trunk (B) (used by giant spruce, giant pine, jungle)
+```
+        ^   leaf clump on top
+   B  -|-   trunk keeps going, branches stick out (leaf clump on every branch end)
+      -|-
+       |
+   A   |    bare trunk, no branches
+       |
+```
+```java
+new TwoSectionTrunkPlacer(
+        8,                            // A baseHeight   — bare section height
+        3,                            // A heightRandA  — + 0..this
+        2,                            // A heightRandB  — + 0..this
+        UniformInt.of(16, 20),        // B height       — branched section, on top of A
+        ConstantInt.of(2),            // trunkWidth     — 1 = 1x1, 2 = 2x2
+        1.3F,                         // branchesPerLayer — per block of B: 0.5 = every other layer, 1.3 = 1, sometimes 2
+        UniformInt.of(2, 3),          // branchLength   — blocks sticking out at the BOTTOM of B (fork arms: 2..max of this)
+        UniformFloat.of(-0.3F, 0.1F), // branchRise     — negative = droops down, 0 = flat, 1 = 45° up
+        0.85F,                        // branchTaper    — 0-1: how much shorter branches get towards the top
+                                      //                  (0 = all same length, 0.85 = cone / Christmas tree)
+        0.4F);                        // forkChance     — 0-1: chance a branch splits in two
+```
+Looks:
+- **Spruce cone**: tall B, droopy rise (-0.3..0.1), high taper (0.85), `BlobFoliagePlacer(2, 0, 2)` pads
+- **Scots pine**: tall A, short B, upward rise (0.2..0.8), taper 0.5, `BlobFoliagePlacer(3, 0, 2)`
+- **Jungle giant**: tall A, short B, upward rise (0.3..1.0), low taper (0.2), `MegaJungleFoliagePlacer`
+
+---
+
 ## FOLIAGE PLACERS
 
 ### BlobFoliagePlacer — round canopy (vanilla oak/birch)
@@ -210,6 +267,9 @@ new CherryFoliagePlacer(
 | Flat-top savanna tree        | ForkingTrunkPlacer      | AcaciaFoliagePlacer        |
 | Overgrown/swampy willow-ish  | BendingTrunkPlacer      | RandomSpreadFoliagePlacer  |
 | Small bush/shrub             | StraightTrunkPlacer     | BushFoliagePlacer          |
+| English oak (wide limbs)     | EnglishOakTrunkPlacer   | FancyFoliagePlacer         |
+| Branchy spruce / pine        | TwoSectionTrunkPlacer   | BlobFoliagePlacer          |
+| Branchy jungle giant         | TwoSectionTrunkPlacer   | MegaJungleFoliagePlacer    |
 
 ---
 

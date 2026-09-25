@@ -3,8 +3,8 @@
   "config": {
     "lumps": {
       "type": "minecraft:uniform",
-      "max_inclusive": 3,
-      "min_inclusive": 2
+      "max_inclusive": 2,
+      "min_inclusive": 1
     },
     "radius": {
       "type": "minecraft:uniform",
@@ -18,13 +18,25 @@
           "data": {
             "Name": "minecraft:stone"
           },
-          "weight": 65
+          "weight": 55
         },
         {
           "data": {
             "Name": "minecraft:andesite"
           },
-          "weight": 35
+          "weight": 25
+        },
+        {
+          "data": {
+            "Name": "minecraft:cobblestone"
+          },
+          "weight": 12
+        },
+        {
+          "data": {
+            "Name": "minecraft:mossy_cobblestone"
+          },
+          "weight": 8
         }
       ]
     }

@@ -6,7 +6,7 @@
 	"ambientocclusion": false,
 	"textures": {
 		"0": "meowskis:block/cattails",
-		"particle": "meowskis:block/forest_moss"
+		"particle": "meowskis:block/thick_moss"
 	},
 	"elements": [
 		{

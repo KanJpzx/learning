@@ -1,12 +1,38 @@
 {
   "type": "neoforge:add_features",
-  "biomes": [
-    "minecraft:plains",
-    "minecraft:sunflower_plains",
-    "minecraft:forest",
-    "minecraft:flower_forest",
-    "minecraft:birch_forest"
-  ],
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      {
+        "type": "neoforge:or",
+        "values": [
+          "#c:is_plains"
+        ]
+      },
+      {
+        "type": "neoforge:or",
+        "values": [
+          "#minecraft:is_forest"
+        ]
+      },
+      {
+        "type": "neoforge:or",
+        "values": [
+          "#minecraft:is_taiga"
+        ]
+      },
+      {
+        "type": "neoforge:or",
+        "values": [
+          [
+            "minecraft:cherry_grove",
+            "minecraft:windswept_hills",
+            "minecraft:windswept_forest"
+          ]
+        ]
+      }
+    ]
+  },
   "features": "meowskis:boulder",
   "step": "local_modifications"
 }

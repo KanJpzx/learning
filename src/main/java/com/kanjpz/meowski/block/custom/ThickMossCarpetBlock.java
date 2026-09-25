@@ -13,20 +13,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class ForestMossCarpetBlock extends Block {
-    public static final MapCodec<ForestMossCarpetBlock> CODEC =
-            simpleCodec(ForestMossCarpetBlock::new);
+public class ThickMossCarpetBlock extends Block {
+    public static final MapCodec<ThickMossCarpetBlock> CODEC =
+            simpleCodec(ThickMossCarpetBlock::new);
 
     // Thin 1-pixel-tall shape — purely visual/outline, since .noCollission() on the
     // properties already means entities pass straight through regardless of this shape.
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 1, 16);
 
-    public ForestMossCarpetBlock(BlockBehaviour.Properties properties) {
+    public ThickMossCarpetBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public MapCodec<ForestMossCarpetBlock> codec() {
+    public MapCodec<ThickMossCarpetBlock> codec() {
         return CODEC;
     }
 

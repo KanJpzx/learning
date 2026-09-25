@@ -5,7 +5,12 @@ import com.kanjpz.meowski.item.ModCreativeModeTabs;
 import com.kanjpz.meowski.item.ModItems;
 import com.kanjpz.meowski.worldgen.ModBiomeModifiers;
 import com.kanjpz.meowski.worldgen.feature.ModFeatures;
+import com.kanjpz.meowski.worldgen.predicate.ModBlockPredicates;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.slf4j.Logger;
 
@@ -39,6 +44,8 @@ public class meowski {
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         NeoForge.EVENT_BUS.register(this);
+        // right-click a plant with a snow layer → snow-logged plant
+        NeoForge.EVENT_BUS.addListener(com.kanjpz.meowski.block.custom.SnowyPlantBlock::onRightClickBlock);
 
         ModCreativeModeTabs.register(modEventBus);
 
@@ -47,16 +54,44 @@ public class meowski {
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModFeatures.register(modEventBus);
+        ModBlockPredicates.register(modEventBus);
+        com.kanjpz.meowski.worldgen.tree.ModTrunkPlacerTypes.register(modEventBus);
+        com.kanjpz.meowski.worldgen.density.DryContinent.register(modEventBus);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
+        modEventBus.addListener(this::addSignsToBlockEntityTypes);
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        // let saplings be put into flower pots
+        event.enqueueWork(() -> {
+            FlowerPotBlock pot = (FlowerPotBlock) Blocks.FLOWER_POT;
+            pot.addPlant(ModBlocks.WILLOW_SAPLING.getId(), ModBlocks.POTTED_WILLOW_SAPLING);
+            pot.addPlant(ModBlocks.SWAMP_OAK_SAPLING.getId(), ModBlocks.POTTED_SWAMP_OAK_SAPLING);
+            pot.addPlant(ModBlocks.PINE_SAPLING.getId(), ModBlocks.POTTED_PINE_SAPLING);
 
+            // vanilla saplings grow our trees (single + 2x2 mega) instead of vanilla ones
+            com.kanjpz.meowski.worldgen.tree.ModTreeGrowers.useOurGrowersForVanillaSaplings();
+        });
+    }
+
+    /**
+     * Our sign blocks use the VANILLA sign block entities (and so the vanilla sign renderer).
+     * Vanilla only accepts its own blocks for those, so we add ours to the allowed list.
+     */
+    private void addSignsToBlockEntityTypes(BlockEntityTypeAddBlocksEvent event) {
+        event.modify(BlockEntityType.SIGN,
+                ModBlocks.WILLOW_SIGN.get(), ModBlocks.WILLOW_WALL_SIGN.get(),
+                ModBlocks.SWAMP_OAK_SIGN.get(), ModBlocks.SWAMP_OAK_WALL_SIGN.get(),
+                ModBlocks.PINE_SIGN.get(), ModBlocks.PINE_WALL_SIGN.get());
+        event.modify(BlockEntityType.HANGING_SIGN,
+                ModBlocks.WILLOW_HANGING_SIGN.get(), ModBlocks.WILLOW_WALL_HANGING_SIGN.get(),
+                ModBlocks.SWAMP_OAK_HANGING_SIGN.get(), ModBlocks.SWAMP_OAK_WALL_HANGING_SIGN.get(),
+                ModBlocks.PINE_HANGING_SIGN.get(), ModBlocks.PINE_WALL_HANGING_SIGN.get());
     }
 
     // Add the example block item to the building blocks tab

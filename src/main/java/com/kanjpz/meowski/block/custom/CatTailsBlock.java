@@ -5,7 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -125,6 +127,21 @@ public class CatTailsBlock extends TallFlowerBlock
         return result;
     }
 
+    /**
+     * Vanilla double plants only show break particles for the half you hit — the other half
+     * just vanishes. Spawn the same particles for the other half too.
+     * Runs on both client (your own particles) and server (other players see them).
+     */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        BlockPos otherPos = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
+        BlockState otherState = level.getBlockState(otherPos);
+        if (otherState.is(this) && otherState.getValue(HALF) != state.getValue(HALF)) {
+            spawnDestroyParticles(level, player, otherPos, otherState);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
     @Override
     protected boolean mayPlaceOn(
             BlockState floor,
@@ -137,6 +154,7 @@ public class CatTailsBlock extends TallFlowerBlock
                 || floor.is(Blocks.GRASS_BLOCK)
                 || floor.is(Blocks.COARSE_DIRT)
                 || floor.is(Blocks.DIRT)
+                || floor.is(Blocks.GRAVEL)
                 || floor.is(Blocks.MUD);
     }
 

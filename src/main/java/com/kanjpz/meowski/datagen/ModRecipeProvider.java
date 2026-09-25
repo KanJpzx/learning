@@ -1,6 +1,7 @@
 package com.kanjpz.meowski.datagen;
 
 import com.kanjpz.meowski.block.ModBlocks;
+import com.kanjpz.meowski.item.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -324,5 +325,78 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                         has(ModBlocks.WILLOW_PLANKS.get())
                 )
                 .save(recipeOutput);
+
+        // ================= willow: signs & boats =================
+        signBuilder(ModItems.WILLOW_SIGN.get(), Ingredient.of(ModBlocks.WILLOW_PLANKS.get()))
+                .unlockedBy("has_willow_planks", has(ModBlocks.WILLOW_PLANKS.get()))
+                .save(recipeOutput);
+        hangingSign(recipeOutput, ModItems.WILLOW_HANGING_SIGN.get(), ModBlocks.STRIPPED_WILLOW_LOG.get());
+        woodenBoat(recipeOutput, ModItems.WILLOW_BOAT.get(), ModBlocks.WILLOW_PLANKS.get());
+        chestBoat(recipeOutput, ModItems.WILLOW_CHEST_BOAT.get(), ModItems.WILLOW_BOAT.get());
+
+        // ================= swamp oak: full set =================
+        swampOakRecipes(recipeOutput);
+        pineRecipes(recipeOutput);
+    }
+
+    private void swampOakRecipes(RecipeOutput out) {
+        var planks = ModBlocks.SWAMP_OAK_PLANKS.get();
+        var planksIngredient = Ingredient.of(planks);
+        var hasPlanks = has(planks);
+
+        // any swamp oak log/wood (stripped or not) -> 4 planks
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, planks, 4)
+                .requires(Ingredient.of(
+                        ModBlocks.SWAMP_OAK_LOG.get(), ModBlocks.SWAMP_OAK_WOOD.get(),
+                        ModBlocks.STRIPPED_SWAMP_OAK_LOG.get(), ModBlocks.STRIPPED_SWAMP_OAK_WOOD.get()))
+                .unlockedBy("has_swamp_oak_log", has(ModBlocks.SWAMP_OAK_LOG.get()))
+                .save(out);
+
+        woodFromLogs(out, ModBlocks.SWAMP_OAK_WOOD.get(), ModBlocks.SWAMP_OAK_LOG.get());
+        woodFromLogs(out, ModBlocks.STRIPPED_SWAMP_OAK_WOOD.get(), ModBlocks.STRIPPED_SWAMP_OAK_LOG.get());
+
+        stairBuilder(ModBlocks.SWAMP_OAK_STAIRS.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        slab(out, RecipeCategory.BUILDING_BLOCKS, ModBlocks.SWAMP_OAK_SLAB.get(), planks);
+        fenceBuilder(ModBlocks.SWAMP_OAK_FENCE.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        fenceGateBuilder(ModBlocks.SWAMP_OAK_FENCE_GATE.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        doorBuilder(ModBlocks.SWAMP_OAK_DOOR.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        trapdoorBuilder(ModBlocks.SWAMP_OAK_TRAPDOOR.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        pressurePlate(out, ModBlocks.SWAMP_OAK_PRESSURE_PLATE.get(), planks);
+        buttonBuilder(ModBlocks.SWAMP_OAK_BUTTON.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+
+        signBuilder(ModItems.SWAMP_OAK_SIGN.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        hangingSign(out, ModItems.SWAMP_OAK_HANGING_SIGN.get(), ModBlocks.STRIPPED_SWAMP_OAK_LOG.get());
+        woodenBoat(out, ModItems.SWAMP_OAK_BOAT.get(), planks);
+        chestBoat(out, ModItems.SWAMP_OAK_CHEST_BOAT.get(), ModItems.SWAMP_OAK_BOAT.get());
+    }
+    private void pineRecipes(RecipeOutput out) {
+        var planks = ModBlocks.PINE_PLANKS.get();
+        var planksIngredient = Ingredient.of(planks);
+        var hasPlanks = has(planks);
+
+        // any pine log/wood (stripped or not) -> 4 planks
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, planks, 4)
+                .requires(Ingredient.of(
+                        ModBlocks.PINE_LOG.get(), ModBlocks.PINE_WOOD.get(),
+                        ModBlocks.STRIPPED_PINE_LOG.get(), ModBlocks.STRIPPED_PINE_WOOD.get()))
+                .unlockedBy("has_pine_log", has(ModBlocks.PINE_LOG.get()))
+                .save(out);
+
+        woodFromLogs(out, ModBlocks.PINE_WOOD.get(), ModBlocks.PINE_LOG.get());
+        woodFromLogs(out, ModBlocks.STRIPPED_PINE_WOOD.get(), ModBlocks.STRIPPED_PINE_LOG.get());
+
+        stairBuilder(ModBlocks.PINE_STAIRS.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        slab(out, RecipeCategory.BUILDING_BLOCKS, ModBlocks.PINE_SLAB.get(), planks);
+        fenceBuilder(ModBlocks.PINE_FENCE.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        fenceGateBuilder(ModBlocks.PINE_FENCE_GATE.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        doorBuilder(ModBlocks.PINE_DOOR.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        trapdoorBuilder(ModBlocks.PINE_TRAPDOOR.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        pressurePlate(out, ModBlocks.PINE_PRESSURE_PLATE.get(), planks);
+        buttonBuilder(ModBlocks.PINE_BUTTON.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+
+        signBuilder(ModItems.PINE_SIGN.get(), planksIngredient).unlockedBy("has_planks", hasPlanks).save(out);
+        hangingSign(out, ModItems.PINE_HANGING_SIGN.get(), ModBlocks.STRIPPED_PINE_LOG.get());
+        woodenBoat(out, ModItems.PINE_BOAT.get(), planks);
+        chestBoat(out, ModItems.PINE_CHEST_BOAT.get(), ModItems.PINE_BOAT.get());
     }
 }
