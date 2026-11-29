@@ -1,0 +1,25 @@
+{
+  "type": "meowskis:fallen_log",
+  "config": {
+    "carpet": {
+      "Name": "minecraft:moss_carpet"
+    },
+    "length": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 7,
+      "min_inclusive": 4
+    },
+    "log": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:cherry_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "moss": {
+      "Name": "minecraft:moss_block"
+    }
+  }
+}

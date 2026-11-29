@@ -1,0 +1,74 @@
+{
+  "type": "minecraft:tree",
+  "config": {
+    "decorators": [],
+    "dirt_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:dirt"
+      }
+    },
+    "foliage_placer": {
+      "type": "minecraft:cherry_foliage_placer",
+      "corner_hole_chance": 0.45,
+      "hanging_leaves_chance": 0.3,
+      "hanging_leaves_extension_chance": 0.45,
+      "height": 4,
+      "offset": 2,
+      "radius": 4,
+      "wide_bottom_layer_hole_chance": 0.45
+    },
+    "foliage_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:dark_oak_leaves",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    },
+    "force_dirt": false,
+    "ignore_vines": true,
+    "minimum_size": {
+      "type": "minecraft:two_layers_feature_size",
+      "limit": 1,
+      "lower_size": 1,
+      "upper_size": 2
+    },
+    "trunk_placer": {
+      "type": "meowskis:english_oak",
+      "base_height": 7,
+      "branch_count": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 9,
+        "min_inclusive": 7
+      },
+      "branch_length": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 4,
+        "min_inclusive": 3
+      },
+      "branch_rise": {
+        "type": "minecraft:uniform",
+        "max_exclusive": 0.9,
+        "min_inclusive": 0.0
+      },
+      "branch_start": 0.35,
+      "fork_chance": 0.9,
+      "height_rand_a": 3,
+      "height_rand_b": 2,
+      "trunk_width": 2
+    },
+    "trunk_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:dark_oak_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    }
+  }
+}

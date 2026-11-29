@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:desert",
+  "features": [
+    "meowskis:desert_smooth_sandstone",
+    "meowskis:desert_boulder",
+    "meowskis:desert_large_boulder"
+  ],
+  "step": "local_modifications"
+}

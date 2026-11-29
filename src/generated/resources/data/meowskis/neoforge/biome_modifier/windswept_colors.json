@@ -1,0 +1,11 @@
+{
+  "type": "meowskis:swamp_colors",
+  "biomes": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_forest"
+  ],
+  "foliage_color": 6465603,
+  "grass_color": 8434787,
+  "water_color": 4159204,
+  "water_fog_color": 329011
+}

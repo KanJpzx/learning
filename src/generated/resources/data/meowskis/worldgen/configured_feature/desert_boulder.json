@@ -1,0 +1,38 @@
+{
+  "type": "meowskis:boulder",
+  "config": {
+    "lumps": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 2,
+      "min_inclusive": 1
+    },
+    "radius": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 3,
+      "min_inclusive": 2
+    },
+    "state_provider": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:smooth_sandstone"
+          },
+          "weight": 50
+        },
+        {
+          "data": {
+            "Name": "minecraft:sandstone"
+          },
+          "weight": 40
+        },
+        {
+          "data": {
+            "Name": "minecraft:cut_sandstone"
+          },
+          "weight": 10
+        }
+      ]
+    }
+  }
+}

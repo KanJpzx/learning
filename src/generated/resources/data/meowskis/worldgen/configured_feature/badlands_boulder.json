@@ -1,0 +1,62 @@
+{
+  "type": "meowskis:boulder",
+  "config": {
+    "lumps": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 2,
+      "min_inclusive": 1
+    },
+    "radius": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 3,
+      "min_inclusive": 2
+    },
+    "state_provider": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:terracotta"
+          },
+          "weight": 30
+        },
+        {
+          "data": {
+            "Name": "minecraft:orange_terracotta"
+          },
+          "weight": 20
+        },
+        {
+          "data": {
+            "Name": "minecraft:red_terracotta"
+          },
+          "weight": 15
+        },
+        {
+          "data": {
+            "Name": "minecraft:brown_terracotta"
+          },
+          "weight": 10
+        },
+        {
+          "data": {
+            "Name": "minecraft:yellow_terracotta"
+          },
+          "weight": 8
+        },
+        {
+          "data": {
+            "Name": "minecraft:light_gray_terracotta"
+          },
+          "weight": 7
+        },
+        {
+          "data": {
+            "Name": "minecraft:red_sandstone"
+          },
+          "weight": 10
+        }
+      ]
+    }
+  }
+}

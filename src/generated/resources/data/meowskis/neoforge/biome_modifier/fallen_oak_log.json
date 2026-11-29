@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:forest",
+  "features": "meowskis:fallen_oak_log",
+  "step": "vegetal_decoration"
+}

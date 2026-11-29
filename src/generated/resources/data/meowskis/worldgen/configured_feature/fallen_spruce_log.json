@@ -1,0 +1,25 @@
+{
+  "type": "meowskis:fallen_log",
+  "config": {
+    "carpet": {
+      "Name": "meowskis:thick_moss_carpet"
+    },
+    "length": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 8,
+      "min_inclusive": 5
+    },
+    "log": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "moss": {
+      "Name": "meowskis:thick_moss"
+    }
+  }
+}

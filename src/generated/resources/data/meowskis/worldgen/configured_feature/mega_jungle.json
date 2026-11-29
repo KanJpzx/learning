@@ -1,0 +1,91 @@
+{
+  "type": "minecraft:tree",
+  "config": {
+    "decorators": [
+      {
+        "type": "minecraft:trunk_vine"
+      },
+      {
+        "type": "meowskis:spore_blossom",
+        "probability": 0.08
+      }
+    ],
+    "dirt_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:dirt"
+      }
+    },
+    "foliage_placer": {
+      "type": "minecraft:cherry_foliage_placer",
+      "corner_hole_chance": 0.45,
+      "hanging_leaves_chance": 0.3,
+      "hanging_leaves_extension_chance": 0.45,
+      "height": 4,
+      "offset": 2,
+      "radius": 4,
+      "wide_bottom_layer_hole_chance": 0.45
+    },
+    "foliage_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:jungle_leaves",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    },
+    "force_dirt": false,
+    "ignore_vines": true,
+    "minimum_size": {
+      "type": "minecraft:two_layers_feature_size",
+      "limit": 1,
+      "lower_size": 0,
+      "upper_size": 1
+    },
+    "trunk_placer": {
+      "type": "meowskis:two_section",
+      "base_height": 10,
+      "branch_gap": 5,
+      "branch_length": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      },
+      "branch_rise": {
+        "type": "minecraft:uniform",
+        "max_exclusive": 0.4,
+        "min_inclusive": 0.0
+      },
+      "branch_taper": 0.0,
+      "branched_height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 16,
+        "min_inclusive": 12
+      },
+      "branches_per_layer": 1.0,
+      "crown_branch_length": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 4,
+        "min_inclusive": 3
+      },
+      "crown_branches": 4,
+      "crown_size": 1,
+      "fork_chance": 0.0,
+      "height_rand_a": 4,
+      "height_rand_b": 4,
+      "trunk_width": 2
+    },
+    "trunk_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:jungle_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    }
+  }
+}

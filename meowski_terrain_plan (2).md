@@ -937,3 +937,79 @@ never found. Badlands DID generate in older worlds (W84 352 chunks, W75 2339), s
 - Bug found: the log line on the wired DryContinent never fired, so the noise wiring never reached our function in this modpack. Terrain, climate and biomes ran on the unseeded fallback, and DryBiomes saw "no continent" everywhere, turning every dry biome into plains.
 - Fix: `ServerAboutToStartEvent` → `DryContinent.activateForSeed(seed)` builds the noise itself (Xoroshiro, hash `meowskis:dry_continent`, -7 [1, 0.5]). Every DryContinent `compute`, DryBiomes and `/climate` read this one active noise.
 - The log prints `[meowski] Dry continents ACTIVE (seed ...)` with the continents' centres within 15k of 0,0.
+
+## v7.3 (2026-11-29) — Dry continent diagnosis, deeper world, bigger caves, new ore system
+
+### Dry continent test (World 90): what is still broken
+`/climate` on the badlands slice, 24 blocks inland:
+`biome=badlands | group=Frozen | C=0.6489 T=-0.5388 H=-1.1068` + `dry continent: YES, badlands slice | warm=1.00`.
+- Only the last biome step (`DryBiomes`) sees the continent. The terrain and the climate (the noise router) do NOT:
+  T is Frozen, C is ordinary inland (no coast, no moat), and H=-1.10 is impossible if our climate files were running
+  (their floor near a continent is about -0.09). Generated JSON is correct, the build is current, the log has no
+  Lithostitched errors. Exact break not found.
+- That one cause explains every symptom: frozen ocean / snowy beach / snowy plains + taiga next to it (real climate is
+  Frozen), no warm moat, badlands = plain Tectonic mountains (the plateau + canyon terrain never runs), only base
+  biomes (variant picker needs group = Dry, so DryBiomes falls back to plain badlands / savanna).
+- User decision: no more debug rounds (test worlds are too slow). Rebuild instead (see plan below).
+
+### Built today (compiles, datagen passes; NOT yet tested in game, NOT committed)
+- **Deeper world:** `TectonicConfigPatcher` `min_y` -64 -> **-128** (surface, oceans and Mix unchanged; only more
+  underground). `ore_fix` true (harmless now that vanilla ores are replaced). Our features use getMinBuildHeight, no
+  hard-coded -64. To check: bedrock at -128, caves all the way down, NO lava seas below Y -54 (vanilla aquifer lava).
+- **Caves:** `cheese_additive` stays **0.27** (0.2 was tried, reverted 2026-11-30), `noodle_enabled` **false** (no tiny tunnels).
+  Spaghetti caves + carvers / ravines stay. If the ground feels too hollow, go back to ~0.23.
+- **Ore system (`feature/MeowskiOresFeature`, `meowskis:meowski_ores`)**: `remove_vanilla_ores` strips all 19 vanilla
+  overworld ore placements; our feature runs once per chunk (UNDERGROUND_ORES) and places veins on a GRID: each ore
+  gets exactly one vein per `cell x cell` chunks (picked from the seed), so veins are always far apart. Every vein is
+  a wandering chain (direction drifts, thickness swells / shrinks) with loose ore scattered round its edges; ores are
+  NOT hidden from caves. Tune everything in the `ORES` table.
+
+  | Ore | Shape | Y | 1 vein per |
+  |---|---|---|---|
+  | coal | flat seam ~16 long, 2 thick | 0..160 | 3x3 chunks |
+  | copper | short lumpy clump, a bit bigger than vanilla | -16..100 | 3x3 |
+  | iron | twisty band ~10-16 long (made smaller after first look) | -80..72 | 3x3 |
+  | gold | thin wiggly vein with fat pockets | -100..24 | 6x6 |
+  | redstone | lumpy clump | -124..-40 | 5x5 |
+  | lapis | smaller clump | -100..16 | 6x6 |
+  | diamond | thin wandering vein ~7-11 long, only very deep | -124..-72 | **7x7 (~110 blocks apart; was 10x10, too rare)** |
+  | emerald | tiny, mountain biomes only | -16..200 | 4x4 |
+
+  User goal: "people should work for diamonds". Iterations rejected along the way: vanilla x1.5 clumps at 1/4 and 1/8
+  (too common), sparse specks with stone between (wrong: veins must be solid clumps, just far apart).
+- **Modded ores:** still go through `worldgen/OreVeins` + `mixin/OreFeatureMixin` (any `#c:ores` OreFeature placement:
+  1 in 16 attempts, vein of 3-5 touching blobs x1.5). Later: give specific mods their own rows in the ORES table.
+- **Left as is for now:** vanilla's giant noise ore veins (copper + granite, iron + tuff). Remove if the user wants.
+- **Test list (one new world):** bedrock -128, caves down to the bottom, no lava flood, bigger caverns without noodles,
+  ore x-ray look: sparse, iron bands, coal seams, diamonds very hard to find. Then commit as one step.
+
+### Plan for next session (agreed with the user)
+Order: 1. test + commit today's changes, 2. Dry continent rebuild, 3. badlands Grand Canyon rework, 4. later: Tropical.
+
+**Dry continents (user's requirements):**
+- Fully separate, like mushroom islands: no other group may generate on or near it. Surrounded by WARM ocean. Nothing
+  cold anywhere near it (no frozen ocean, snowy beach, snowy plains, snowy taiga — all seen in World 89 / 90).
+- **Rebuild from proven parts** instead of the custom `meowskis:dry_continent` density function: the pre-v7 Dry
+  regions built from plain vanilla-style noise JSON DID work in game (World 75: 2339 badlands chunks with canyons).
+  Continent blobs from one big slow noise; moat / warm ocean / land shape from the same kind of files that already
+  shape the mountains. Trade-off: "usually" 4-6k from spawn / ~10k apart instead of exact; SpawnTargetMixin still
+  keeps spawn off Dry.
+- **Mushroom-island rule (A)** in `DryBiomes` as the safety net: on the continent beaches -> sand beach, any ocean ->
+  warm / lukewarm, frozen river -> river; moat always warm / lukewarm ocean; a buffer (~1.5-3k past the moat) where no
+  snowy / frozen biome may exist (swap to hot Mix biomes).
+- **Biomes:** desert stays pure desert. Savanna gets savanna plateau + windswept savanna; badlands gets wooded +
+  eroded badlands. Place them SIMPLY first (user wants to see them, then decide where they belong).
+- **Pizza layout is in doubt:** the user will explain a different idea for how the continent's biomes are laid out.
+  Hold anything tied to the slices until then.
+
+**Badlands rework (C), Grand Canyon inspired:**
+- Many canyons instead of one per 1-2.5k blocks (the canyon spacing was tuned for the old huge Dry regions; a ~1-1.5k
+  badlands area gets zero or one). Plateau cut into mesas and buttes; side canyons branching off.
+- Rivers on the canyon floors (today the floors are deliberately dry valleys).
+- Trees / greenery in the canyons and on the ledges, not only on top.
+- Must fit whatever size the badlands area ends up.
+
+**Long-term world idea (user, discuss before building, one group at a time, commit between steps):**
+Earth-like continents: Mix + Frozen = one supercontinent (Europe / Asia; Frozen already sits on Mix land), Dry =
+Africa (separate), Tropical = islands (South-East Asia) plus one big jungle continent near them (Amazon). Mix
+currently generates beautifully: protect it. Islands / archipelagos low priority.

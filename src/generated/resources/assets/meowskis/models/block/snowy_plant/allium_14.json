@@ -1,0 +1,6 @@
+{
+  "parent": "meowskis:block/snowy_plant/cross_14",
+  "textures": {
+    "cross": "minecraft:block/allium"
+  }
+}

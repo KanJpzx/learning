@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:meadow",
+  "features": "meowskis:meadow_spruce_group",
+  "step": "vegetal_decoration"
+}

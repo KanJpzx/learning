@@ -43,13 +43,13 @@ public class TectonicConfigPatcher {
 
         // caves
         DESIRED_VALUES.put("carvers_enabled", "true");
-        DESIRED_VALUES.put("cheese_additive", "0.27");
+        DESIRED_VALUES.put("cheese_additive", "0.27"); // 2026-11-30: back to 0.27 (0.2 tried 2026-11-29, user preferred the old caverns)
         DESIRED_VALUES.put("cheese_enabled", "true");
         DESIRED_VALUES.put("depth_cutoff_size", "0.1");
         DESIRED_VALUES.put("depth_cutoff_start", "0.1");
         DESIRED_VALUES.put("noodle_additive", "-0.075");
-        DESIRED_VALUES.put("noodle_enabled", "true");
-        DESIRED_VALUES.put("ore_fix", "false");
+        DESIRED_VALUES.put("noodle_enabled", "false"); // 2026-11-29: no tiny noodle tunnels (fewer, bigger caves)
+        DESIRED_VALUES.put("ore_fix", "true"); // 2026-11-29: spread ores over the deeper world (min_y -128)
         DESIRED_VALUES.put("spaghetti_enabled", "true");
 
         // continents
@@ -78,7 +78,7 @@ public class TectonicConfigPatcher {
         DESIRED_VALUES.put("elevation_boost", "0.7");
         DESIRED_VALUES.put("lava_tunnels", "true");
         DESIRED_VALUES.put("max_y", "448");
-        DESIRED_VALUES.put("min_y", "-64");
+        DESIRED_VALUES.put("min_y", "-128"); // 2026-11-29: 64 deeper for caves only; the surface does not move
         DESIRED_VALUES.put("ultrasmooth", "true");
         DESIRED_VALUES.put("vertical_scale", "1.25");
 

@@ -1,0 +1,25 @@
+{
+  "type": "meowskis:fallen_log",
+  "config": {
+    "carpet": {
+      "Name": "minecraft:air"
+    },
+    "length": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 7,
+      "min_inclusive": 4
+    },
+    "log": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:acacia_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "moss": {
+      "Name": "minecraft:coarse_dirt"
+    }
+  }
+}

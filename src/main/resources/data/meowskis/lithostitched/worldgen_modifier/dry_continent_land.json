@@ -1,0 +1,5 @@
+{
+  "type": "lithostitched:wrap_density_function",
+  "target_function": "tectonic:noise/raw_continents",
+  "wrapper_function": {"type": "minecraft:flat_cache", "argument": {"type": "minecraft:cache_2d", "argument": {"type": "meowskis:dry_continent", "mode": "land", "input": {"type": "minecraft:add", "argument1": {"type": "lithostitched:wrapped_marker"}, "argument2": {"type": "minecraft:mul", "argument1": 0.3, "argument2": "meowskis:border/mountain"}}, "noise": "meowskis:dry_continent"}}}
+}

@@ -1,0 +1,14 @@
+{
+  "type": "lithostitched:wrap_density_function",
+  "target_function": "tectonic:noise/vegetation_index",
+  "wrapper_function": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:spline",
+        "spline": {"coordinate": "minecraft:overworld/temperature", "points": [{"location": -0.480, "derivative": 0, "value": 2}, {"location": -0.080, "derivative": 0, "value": 2}, {"location": -0.020, "derivative": 0, "value": {"coordinate": "minecraft:overworld/vegetation", "points": [{"location": -0.380, "derivative": 0, "value": 2}, {"location": 0.170, "derivative": 0, "value": 2}, {"location": 0.230, "derivative": 0, "value": 3}, {"location": 0.330, "derivative": 0, "value": 3}]}}, {"location": 0.170, "derivative": 0, "value": {"coordinate": "minecraft:overworld/vegetation", "points": [{"location": -0.380, "derivative": 0, "value": 2}, {"location": 0.170, "derivative": 0, "value": 2}, {"location": 0.230, "derivative": 0, "value": 3}, {"location": 0.330, "derivative": 0, "value": 3}]}}, {"location": 0.230, "derivative": 0, "value": {"coordinate": "minecraft:overworld/vegetation", "points": [{"location": -0.380, "derivative": 0, "value": 1}, {"location": -0.130, "derivative": 0, "value": 1}, {"location": -0.070, "derivative": 0, "value": 2}, {"location": 0.270, "derivative": 0, "value": 2}, {"location": 0.330, "derivative": 0, "value": 5}]}}, {"location": 0.480, "derivative": 0, "value": {"coordinate": "minecraft:overworld/vegetation", "points": [{"location": -0.380, "derivative": 0, "value": 1}, {"location": -0.130, "derivative": 0, "value": 1}, {"location": -0.070, "derivative": 0, "value": 2}, {"location": 0.270, "derivative": 0, "value": 2}, {"location": 0.330, "derivative": 0, "value": 5}]}}]}
+      }
+    }
+  }
+}

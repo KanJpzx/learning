@@ -1,0 +1,28 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": {
+    "type": "neoforge:and",
+    "values": [
+      {
+        "type": "neoforge:or",
+        "values": [
+          "#c:is_snowy"
+        ]
+      },
+      {
+        "type": "neoforge:not",
+        "value": "#c:is_river"
+      },
+      {
+        "type": "neoforge:not",
+        "value": "#minecraft:is_ocean"
+      },
+      {
+        "type": "neoforge:not",
+        "value": "#minecraft:is_beach"
+      }
+    ]
+  },
+  "features": "meowskis:uncommon_spruce",
+  "step": "vegetal_decoration"
+}

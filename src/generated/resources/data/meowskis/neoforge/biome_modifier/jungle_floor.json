@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
+  ],
+  "features": [
+    "meowskis:jungle_podzol",
+    "meowskis:jungle_coarse_dirt",
+    "meowskis:jungle_rooted_dirt",
+    "meowskis:jungle_boulder",
+    "meowskis:jungle_large_boulder"
+  ],
+  "step": "local_modifications"
+}

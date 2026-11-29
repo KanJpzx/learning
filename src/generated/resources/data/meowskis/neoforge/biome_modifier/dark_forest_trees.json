@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:dark_forest",
+  "features": "meowskis:mega_dark_oak",
+  "step": "vegetal_decoration"
+}

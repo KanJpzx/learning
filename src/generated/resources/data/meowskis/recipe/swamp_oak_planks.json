@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    [
+      {
+        "item": "meowskis:swamp_oak_log"
+      },
+      {
+        "item": "meowskis:swamp_oak_wood"
+      },
+      {
+        "item": "meowskis:stripped_swamp_oak_log"
+      },
+      {
+        "item": "meowskis:stripped_swamp_oak_wood"
+      }
+    ]
+  ],
+  "result": {
+    "count": 4,
+    "id": "meowskis:swamp_oak_planks"
+  }
+}

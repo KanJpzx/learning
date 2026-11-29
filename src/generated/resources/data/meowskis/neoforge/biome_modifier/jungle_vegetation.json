@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
+  ],
+  "features": [
+    "meowskis:fallen_jungle_log",
+    "meowskis:jungle_bush",
+    "meowskis:jungle_torchflower",
+    "meowskis:jungle_pitcher",
+    "meowskis:jungle_tall_grass",
+    "meowskis:jungle_grass",
+    "meowskis:jungle_vines"
+  ],
+  "step": "vegetal_decoration"
+}

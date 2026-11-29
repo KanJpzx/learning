@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
+  ],
+  "features": [
+    "meowskis:plains_oak",
+    "meowskis:plains_birch"
+  ],
+  "step": "vegetal_decoration"
+}

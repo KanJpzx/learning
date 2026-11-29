@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:dark_forest",
+  "features": [
+    "meowskis:dark_forest_oak",
+    "meowskis:fallen_dark_oak_log",
+    "meowskis:dark_forest_mushroom",
+    "meowskis:dark_forest_grass"
+  ],
+  "step": "vegetal_decoration"
+}

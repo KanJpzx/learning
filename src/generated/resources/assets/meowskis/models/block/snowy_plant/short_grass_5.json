@@ -1,0 +1,6 @@
+{
+  "parent": "meowskis:block/snowy_plant/tinted_cross_5",
+  "textures": {
+    "cross": "minecraft:block/short_grass"
+  }
+}

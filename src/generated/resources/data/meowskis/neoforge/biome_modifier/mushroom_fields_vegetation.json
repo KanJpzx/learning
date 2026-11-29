@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:mushroom_fields",
+  "features": [
+    "meowskis:giant_red_mushroom",
+    "meowskis:giant_brown_mushroom",
+    "meowskis:mushroom_fields_branching",
+    "meowskis:mushroom_fields_grass"
+  ],
+  "step": "vegetal_decoration"
+}

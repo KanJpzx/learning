@@ -1,0 +1,5 @@
+{
+  "type": "lithostitched:wrap_density_function",
+  "target_function": "minecraft:overworld/temperature",
+  "wrapper_function": "meowskis:climate/temperature"
+}

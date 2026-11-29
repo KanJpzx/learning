@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:bamboo_jungle"
+  ],
+  "features": [
+    "meowskis:mega_jungle",
+    "meowskis:jungle"
+  ],
+  "step": "vegetal_decoration"
+}

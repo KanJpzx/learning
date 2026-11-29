@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "meowskis:block/thick_moss"
+      },
+      {
+        "model": "meowskis:block/thick_moss",
+        "y": 90
+      },
+      {
+        "model": "meowskis:block/thick_moss",
+        "y": 180
+      },
+      {
+        "model": "meowskis:block/thick_moss",
+        "y": 270
+      }
+    ]
+  }
+}

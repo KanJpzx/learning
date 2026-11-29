@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:desert",
+  "features": "meowskis:oasis_pond",
+  "step": "lakes"
+}

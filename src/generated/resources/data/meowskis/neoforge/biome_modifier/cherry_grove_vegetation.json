@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:cherry_grove",
+  "features": [
+    "meowskis:cherry_grove_azalea",
+    "meowskis:fallen_cherry_log",
+    "meowskis:cherry_petal_patch",
+    "meowskis:cherry_grove_grass"
+  ],
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:swamp",
+  "features": [
+    "meowskis:swamp_coarse_dirt",
+    "meowskis:swamp_rooted_dirt"
+  ],
+  "step": "local_modifications"
+}

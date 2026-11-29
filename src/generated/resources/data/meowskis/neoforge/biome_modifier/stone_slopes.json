@@ -1,0 +1,20 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": {
+    "type": "neoforge:and",
+    "values": [
+      {
+        "type": "neoforge:or",
+        "values": [
+          "#minecraft:is_overworld"
+        ]
+      },
+      {
+        "type": "neoforge:not",
+        "value": "#minecraft:is_badlands"
+      }
+    ]
+  },
+  "features": "meowskis:stone_slopes",
+  "step": "raw_generation"
+}

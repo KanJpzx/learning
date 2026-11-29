@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    [
+      {
+        "item": "meowskis:pine_log"
+      },
+      {
+        "item": "meowskis:pine_wood"
+      },
+      {
+        "item": "meowskis:stripped_pine_log"
+      },
+      {
+        "item": "meowskis:stripped_pine_wood"
+      }
+    ]
+  ],
+  "result": {
+    "count": 4,
+    "id": "meowskis:pine_planks"
+  }
+}

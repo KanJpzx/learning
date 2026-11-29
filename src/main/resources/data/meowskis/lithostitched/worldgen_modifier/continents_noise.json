@@ -1,0 +1,45 @@
+{
+  "type": "lithostitched:wrap_density_function",
+  "target_function": "tectonic:__constants/noise/continents",
+  "wrapper_function": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": 1.65,
+        "argument2": {
+          "type": "minecraft:shifted_noise",
+          "noise": "meowskis:continents",
+          "shift_x": "minecraft:shift_x",
+          "shift_y": 0,
+          "shift_z": "minecraft:shift_z",
+          "xz_scale": 0.52,
+          "y_scale": 0.0
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:spline",
+          "spline": {
+            "coordinate": { "type": "minecraft:noise", "noise": "meowskis:archipelago", "xz_scale": 1.0, "y_scale": 0.0 },
+            "points": [
+              { "location": 0.0, "derivative": 0, "value": 0.0 },
+              { "location": 0.3, "derivative": 0, "value": 0.9 }
+            ]
+          }
+        },
+        "argument2": {
+          "type": "minecraft:shifted_noise",
+          "noise": "meowskis:continent_detail",
+          "shift_x": "minecraft:shift_x",
+          "shift_y": 0,
+          "shift_z": "minecraft:shift_z",
+          "xz_scale": 0.52,
+          "y_scale": 0.0
+        }
+      }
+    }
+  }
+}

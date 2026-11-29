@@ -1,0 +1,3218 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/snow_1"
+      },
+      "when": {
+        "layers": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/snow_2"
+      },
+      "when": {
+        "layers": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/snow_3"
+      },
+      "when": {
+        "layers": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/snow_4"
+      },
+      "when": {
+        "layers": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/snow_5"
+      },
+      "when": {
+        "layers": "5"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/snow_6"
+      },
+      "when": {
+        "layers": "6"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/snow_7"
+      },
+      "when": {
+        "layers": "7"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/snow_8"
+      },
+      "when": {
+        "layers": "8"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_0"
+      },
+      "when": {
+        "offset": "0",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_1"
+      },
+      "when": {
+        "offset": "1",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_2"
+      },
+      "when": {
+        "offset": "2",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_3"
+      },
+      "when": {
+        "offset": "3",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_4"
+      },
+      "when": {
+        "offset": "4",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_5"
+      },
+      "when": {
+        "offset": "5",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_6"
+      },
+      "when": {
+        "offset": "6",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_7"
+      },
+      "when": {
+        "offset": "7",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_8"
+      },
+      "when": {
+        "offset": "8",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_9"
+      },
+      "when": {
+        "offset": "9",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_10"
+      },
+      "when": {
+        "offset": "10",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_11"
+      },
+      "when": {
+        "offset": "11",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_12"
+      },
+      "when": {
+        "offset": "12",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_13"
+      },
+      "when": {
+        "offset": "13",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_14"
+      },
+      "when": {
+        "offset": "14",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_15"
+      },
+      "when": {
+        "offset": "15",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_16"
+      },
+      "when": {
+        "offset": "16",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_17"
+      },
+      "when": {
+        "offset": "17",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_18"
+      },
+      "when": {
+        "offset": "18",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_19"
+      },
+      "when": {
+        "offset": "19",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_20"
+      },
+      "when": {
+        "offset": "20",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_21"
+      },
+      "when": {
+        "offset": "21",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_22"
+      },
+      "when": {
+        "offset": "22",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_23"
+      },
+      "when": {
+        "offset": "23",
+        "plant": "lily_of_the_valley"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/short_grass_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "short_grass"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/fern_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "fern"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/dandelion_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "dandelion"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/poppy_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "poppy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/blue_orchid_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "blue_orchid"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/allium_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "allium"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/azure_bluet_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "azure_bluet"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/red_tulip_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "red_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/orange_tulip_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "orange_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/white_tulip_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "white_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/pink_tulip_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "pink_tulip"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/oxeye_daisy_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "oxeye_daisy"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/cornflower_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "cornflower"
+      }
+    },
+    {
+      "apply": {
+        "model": "meowskis:block/snowy_plant/lily_of_the_valley_24"
+      },
+      "when": {
+        "offset": "24",
+        "plant": "lily_of_the_valley"
+      }
+    }
+  ]
+}

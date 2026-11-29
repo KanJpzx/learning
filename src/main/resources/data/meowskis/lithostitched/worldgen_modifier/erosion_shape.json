@@ -1,0 +1,20 @@
+{
+  "type": "lithostitched:wrap_density_function",
+  "target_function": "tectonic:noise/continent/erosion",
+  "wrapper_function": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": { "type": "lithostitched:wrapped_marker" },
+        "argument2": "meowskis:highland_factor"
+      },
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": 1,
+        "argument2": { "type": "minecraft:mul", "argument1": -0.95, "argument2": "meowskis:border/mountain" }
+      }
+    }
+  }
+}

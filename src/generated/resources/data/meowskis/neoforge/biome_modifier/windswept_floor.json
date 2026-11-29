@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_forest"
+  ],
+  "features": [
+    "meowskis:windswept_coarse_dirt",
+    "meowskis:windswept_rock",
+    "meowskis:windswept_thick_moss"
+  ],
+  "step": "local_modifications"
+}

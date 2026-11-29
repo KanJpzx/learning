@@ -1,0 +1,5 @@
+{
+  "type": "lithostitched:wrap_density_function",
+  "target_function": "minecraft:overworld/vegetation",
+  "wrapper_function": "meowskis:climate/humidity"
+}

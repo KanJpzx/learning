@@ -1,0 +1,28 @@
+{
+  "type": "lithostitched:add_surface_rule",
+  "levels": ["minecraft:overworld"],
+  "surface_rule": {
+    "type": "minecraft:condition",
+    "if_true": { "type": "minecraft:biome", "biome_is": ["minecraft:wooded_badlands"] },
+    "then_run": {
+      "type": "minecraft:condition",
+      "if_true": { "type": "minecraft:above_preliminary_surface" },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": { "type": "minecraft:y_above", "anchor": { "absolute": 90 }, "surface_depth_multiplier": 0, "add_stone_depth": false },
+        "then_run": {
+          "type": "minecraft:condition",
+          "if_true": {
+            "type": "minecraft:not",
+            "invert": { "type": "minecraft:stone_depth", "offset": 0, "add_surface_depth": false, "secondary_depth_range": 0, "surface_type": "floor" }
+          },
+          "then_run": {
+            "type": "minecraft:condition",
+            "if_true": { "type": "minecraft:stone_depth", "offset": 1, "add_surface_depth": true, "secondary_depth_range": 3, "surface_type": "floor" },
+            "then_run": { "type": "minecraft:block", "result_state": { "Name": "minecraft:dirt" } }
+          }
+        }
+      }
+    }
+  }
+}

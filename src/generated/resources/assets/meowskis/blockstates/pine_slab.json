@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "meowskis:block/pine_slab"
+    },
+    "type=double": {
+      "model": "meowskis:block/pine_planks"
+    },
+    "type=top": {
+      "model": "meowskis:block/pine_slab_top"
+    }
+  }
+}

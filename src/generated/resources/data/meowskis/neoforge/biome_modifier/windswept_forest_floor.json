@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:windswept_forest",
+  "features": [
+    "meowskis:windswept_podzol",
+    "meowskis:windswept_floor_mix"
+  ],
+  "step": "local_modifications"
+}

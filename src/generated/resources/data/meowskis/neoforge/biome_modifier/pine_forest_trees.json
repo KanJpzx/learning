@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "meowskis:pine_forest",
+  "features": [
+    "meowskis:pine_forest_trees",
+    "meowskis:pine_forest_spruce",
+    "meowskis:fallen_pine_log"
+  ],
+  "step": "vegetal_decoration"
+}

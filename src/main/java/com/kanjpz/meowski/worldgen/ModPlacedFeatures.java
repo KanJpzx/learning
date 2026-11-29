@@ -765,6 +765,8 @@ public class ModPlacedFeatures {
         register(context, GIANT_SPRUCE_KEY, configuredFeatures.getOrThrow(ModTreePresets.GIANT_SPRUCE),
                 VegetationPlacements.treePlacement(PlacementUtils.countExtra(5, 0.5f, 2), Blocks.SPRUCE_SAPLING)); // ~6 per chunk (2026-11-28b: was ~4)
 
+        ModOres.bootstrapPlaced(context); // ore balancing table (vanilla ore copies)
+
         // Snowy ground: runs once per chunk (no placement modifiers → origin = chunk corner), checks biome per column itself
         register(context, SNOWY_GROUND_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.SNOWY_GROUND_KEY),
                 List.of());

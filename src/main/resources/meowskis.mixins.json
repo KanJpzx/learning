@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.kanjpz.meowski.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BiomeDataMixin",
+    "MultiNoiseBiomeSourceMixin",
+    "SpawnTargetMixin",
+    "OverworldBiomeBuilderMixin",
+    "SurfaceBiomeMixin",
+    "LocateCommandMixin",
+    "NoiseChunkMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

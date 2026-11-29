@@ -1,0 +1,11 @@
+{
+  "structures": [
+    { "structure": "meowskis:desert_fossil", "weight": 1 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 52018734,
+    "spacing": 10,
+    "separation": 4
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:dark_forest",
+  "features": [
+    "meowskis:dark_forest_floor_mix",
+    "meowskis:dark_forest_podzol"
+  ],
+  "step": "local_modifications"
+}

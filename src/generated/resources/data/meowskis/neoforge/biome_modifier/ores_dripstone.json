@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:dripstone_caves",
+  "features": "meowskis:ore_copper_large",
+  "step": "underground_ores"
+}

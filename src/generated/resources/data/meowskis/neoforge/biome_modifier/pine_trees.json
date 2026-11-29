@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:old_growth_pine_taiga",
+  "features": [
+    "meowskis:pine",
+    "meowskis:mega_pine"
+  ],
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "meowskis:block/snowy_plant/cross_12",
+  "textures": {
+    "cross": "minecraft:block/azure_bluet"
+  }
+}

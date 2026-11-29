@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "meowskis:block/swamp_oak_slab"
+    },
+    "type=double": {
+      "model": "meowskis:block/swamp_oak_planks"
+    },
+    "type=top": {
+      "model": "meowskis:block/swamp_oak_slab_top"
+    }
+  }
+}

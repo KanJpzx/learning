@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:block/snow_height10",
+  "render_type": "minecraft:cutout"
+}

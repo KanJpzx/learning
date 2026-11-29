@@ -298,6 +298,7 @@ public class ModConfiguredFeatures {
 
         // Snow block ground in snowy biomes (see SnowyGroundFeature)
         register(context, SNOWY_GROUND_KEY, ModFeatures.SNOWY_GROUND.get(), NoneFeatureConfiguration.INSTANCE);
+        ModOres.bootstrapConfigured(context); // ore balancing table (vanilla ore copies)
 
         // Steep slopes → rock (see StoneSlopeFeature)
         register(context, STONE_SLOPES_KEY, ModFeatures.STONE_SLOPES.get(), NoneFeatureConfiguration.INSTANCE);

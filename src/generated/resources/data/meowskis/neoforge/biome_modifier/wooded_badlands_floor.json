@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:wooded_badlands",
+  "features": [
+    "meowskis:wooded_badlands_podzol",
+    "meowskis:wooded_badlands_coarse_dirt",
+    "meowskis:wooded_badlands_rooted_dirt"
+  ],
+  "step": "local_modifications"
+}

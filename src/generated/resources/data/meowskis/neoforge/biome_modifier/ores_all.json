@@ -1,0 +1,23 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "meowskis:ore_coal_upper",
+    "meowskis:ore_coal_lower",
+    "meowskis:ore_iron_upper",
+    "meowskis:ore_iron_middle",
+    "meowskis:ore_iron_small",
+    "meowskis:ore_copper",
+    "meowskis:ore_gold",
+    "meowskis:ore_gold_lower",
+    "meowskis:ore_redstone",
+    "meowskis:ore_redstone_lower",
+    "meowskis:ore_lapis",
+    "meowskis:ore_lapis_buried",
+    "meowskis:ore_diamond",
+    "meowskis:ore_diamond_medium",
+    "meowskis:ore_diamond_large",
+    "meowskis:ore_diamond_buried"
+  ],
+  "step": "underground_ores"
+}

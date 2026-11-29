@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "meowskis:block/stripped_swamp_oak_log",
+    "side": "meowskis:block/stripped_swamp_oak_log"
+  }
+}

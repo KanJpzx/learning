@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "data": {
+                  "Name": "meowskis:lily_pads"
+                },
+                "weight": 1
+              },
+              {
+                "data": {
+                  "Name": "minecraft:lily_pad"
+                },
+                "weight": 1
+              }
+            ]
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:air"
+              },
+              {
+                "type": "meowskis:not_freezing"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "tries": 6,
+    "xz_spread": 6,
+    "y_spread": 0
+  }
+}

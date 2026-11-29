@@ -1,0 +1,6 @@
+{
+  "parent": "meowskis:block/snowy_plant/cross_24",
+  "textures": {
+    "cross": "minecraft:block/white_tulip"
+  }
+}

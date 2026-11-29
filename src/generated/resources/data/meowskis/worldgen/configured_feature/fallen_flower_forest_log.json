@@ -1,0 +1,39 @@
+{
+  "type": "meowskis:fallen_log",
+  "config": {
+    "carpet": {
+      "Name": "minecraft:moss_carpet"
+    },
+    "length": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 7,
+      "min_inclusive": 4
+    },
+    "log": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:oak_log",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "weight": 6
+        },
+        {
+          "data": {
+            "Name": "minecraft:birch_log",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "weight": 4
+        }
+      ]
+    },
+    "moss": {
+      "Name": "minecraft:moss_block"
+    }
+  }
+}

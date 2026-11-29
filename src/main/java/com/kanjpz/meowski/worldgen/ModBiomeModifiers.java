@@ -233,6 +233,8 @@ public class ModBiomeModifiers {
             registerKey("meadow_spruce_groups");
     public static final ResourceKey<BiomeModifier> MEADOW_THICK_MOSS_KEY =
             registerKey("meadow_thick_moss");
+    public static final ResourceKey<BiomeModifier> REMOVE_VANILLA_ORES_KEY =
+            registerKey("remove_vanilla_ores");
     public static final ResourceKey<BiomeModifier> SNOWY_GROUND_KEY =
             registerKey("snowy_ground");
 
@@ -495,6 +497,36 @@ public class ModBiomeModifiers {
                 BiomeModifiers.RemoveFeaturesBiomeModifier.allSteps(
                         biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
                         HolderSet.direct(placedFeatures.getOrThrow(OrePlacements.ORE_DIRT))));
+
+        // -----------------------------------------------------
+        // ORES (2026-11-30): all vanilla overworld ore placements are removed and replaced by our own copies of them
+        // (worldgen/ModOres: one row per vanilla placement, vanilla values as the start, tune there). Rock blobs
+        // (granite, diorite, andesite, tuff, gravel, infested) stay vanilla. Modded ores are untouched.
+        // -----------------------------------------------------
+        context.register(REMOVE_VANILLA_ORES_KEY,
+                BiomeModifiers.RemoveFeaturesBiomeModifier.allSteps(
+                        biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
+                        HolderSet.direct(
+                                placedFeatures.getOrThrow(OrePlacements.ORE_COAL_UPPER),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_COAL_LOWER),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_IRON_UPPER),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_IRON_MIDDLE),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_IRON_SMALL),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_GOLD_EXTRA),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_GOLD),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_GOLD_LOWER),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_REDSTONE),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_REDSTONE_LOWER),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_DIAMOND),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_DIAMOND_MEDIUM),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_DIAMOND_LARGE),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_DIAMOND_BURIED),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_LAPIS),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_LAPIS_BURIED),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_COPPER),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_COPPER_LARGE),
+                                placedFeatures.getOrThrow(OrePlacements.ORE_EMERALD))));
+        ModOres.bootstrapModifiers(context); // our copies of the vanilla ores (tune them in ModOres)
 
         // -----------------------------------------------------
         // DEEP SNOW + snow drifts + stone snowy beaches (see SnowyGroundFeature).

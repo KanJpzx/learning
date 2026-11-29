@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:nether_fossil",
+  "biomes": [
+    "minecraft:desert",
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands"
+  ],
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": { "absolute": 200 },
+    "max_inclusive": { "absolute": 240 }
+  }
+}

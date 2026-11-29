@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_forest"
+  ],
+  "features": [
+    "meowskis:windswept_moss_carpet",
+    "meowskis:windswept_flowers",
+    "meowskis:windswept_grass"
+  ],
+  "step": "vegetal_decoration"
+}

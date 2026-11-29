@@ -1,0 +1,6 @@
+{
+  "parent": "meowskis:block/snowy_plant/cross_19",
+  "textures": {
+    "cross": "minecraft:block/lily_of_the_valley"
+  }
+}

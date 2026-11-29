@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:sparse_jungle",
+  "features": "meowskis:sparse_jungle",
+  "step": "vegetal_decoration"
+}

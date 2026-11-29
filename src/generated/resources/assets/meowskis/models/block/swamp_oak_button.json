@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "meowskis:block/swamp_oak_planks"
+  }
+}
