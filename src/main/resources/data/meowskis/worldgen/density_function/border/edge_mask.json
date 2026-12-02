@@ -1,0 +1,1 @@
+{"type": "minecraft:flat_cache", "argument": {"type": "minecraft:cache_2d", "argument": {"type": "minecraft:spline", "spline": {"coordinate": "meowskis:climate/dry_x", "points": [{"location": -0.15, "derivative": 0, "value": 0}, {"location": -0.02, "derivative": 0, "value": 1}]}}}}

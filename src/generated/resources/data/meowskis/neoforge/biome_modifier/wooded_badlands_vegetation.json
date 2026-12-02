@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:wooded_badlands",
+  "features": [
+    "meowskis:wooded_badlands_ferns",
+    "meowskis:wooded_badlands_tall_grass",
+    "meowskis:wooded_badlands_tall_patch"
+  ],
+  "step": "vegetal_decoration"
+}

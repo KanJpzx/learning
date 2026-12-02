@@ -23,6 +23,13 @@ public final class ModBiomes {
      */
     public static final ResourceKey<Biome> PINE_FOREST = key("pine_forest");
 
+    /**
+     * Lake: big standalone still water on land (FloodedLand picks it for big water below sea level that isn't near the
+     * sea). Built from vanilla's river (fish, seagrass, clay, default water colour, so no colour seam with the forest
+     * ponds around it); lily pads, cattails and willows come from biome modifiers / tags. Frozen climates keep frozen river.
+     */
+    public static final ResourceKey<Biome> LAKE = key("lake");
+
     private ModBiomes() {
     }
 
@@ -30,6 +37,7 @@ public final class ModBiomes {
         var placed = context.lookup(Registries.PLACED_FEATURE);
         var carvers = context.lookup(Registries.CONFIGURED_CARVER);
         context.register(PINE_FOREST, OverworldBiomes.taiga(placed, carvers, false));
+        context.register(LAKE, OverworldBiomes.river(placed, carvers, false));
     }
 
     private static ResourceKey<Biome> key(String name) {

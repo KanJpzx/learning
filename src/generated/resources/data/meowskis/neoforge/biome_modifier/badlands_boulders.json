@@ -1,9 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_badlands",
-  "features": [
-    "meowskis:badlands_boulder",
-    "meowskis:badlands_large_boulder"
-  ],
-  "step": "local_modifications"
-}

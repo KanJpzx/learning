@@ -75,13 +75,13 @@ public final class ModOres {
     // ---------------------------------------------------------------------------------------------------------------
     public static final Row[] ROWS = {
             //      name                stone ore               deepslate ore                     size  air   count rarity minY  maxY  triangle where
-            new Row("coal_upper",       Blocks.COAL_ORE,        Blocks.DEEPSLATE_COAL_ORE,        17, 0.0f,  30,  0,   136,  448, false, Where.ALL),
-            new Row("coal_lower",       Blocks.COAL_ORE,        Blocks.DEEPSLATE_COAL_ORE,        17, 0.5f,  20,  0,     0,  192, true,  Where.ALL),
-            new Row("iron_upper",       Blocks.IRON_ORE,        Blocks.DEEPSLATE_IRON_ORE,         27, 0.0f,  22,  0,    80,  384, true,  Where.ALL), // 2026-11-30: 3x size, 1/4 the count (vanilla 9, 90): more iron per find, harder to find
+            new Row("coal_upper",       Blocks.COAL_ORE,        Blocks.DEEPSLATE_COAL_ORE,        17, 0.0f,  18,  0,   136,  448, false, Where.ALL), // 2026-11-29: count 30 -> 18 (user: coal a bit too common)
+            new Row("coal_lower",       Blocks.COAL_ORE,        Blocks.DEEPSLATE_COAL_ORE,        17, 0.5f,  12,  0,     0,  192, true,  Where.ALL), // 2026-11-29: count 20 -> 12
+            new Row("iron_upper",       Blocks.IRON_ORE,        Blocks.DEEPSLATE_IRON_ORE,         20, 0.0f,   8,  0,    80,  384, true,  Where.ALL), // 2026-11-29: size 27 -> 20, count 22 -> 8 (user: iron far too common above Y80; vanilla 9 x 90 only works with vanilla's rare mountains)
             new Row("iron_middle",      Blocks.IRON_ORE,        Blocks.DEEPSLATE_IRON_ORE,         27, 0.0f,   3,  0,   -24,   56, true,  Where.ALL), // 3x size, ~1/4 the count (vanilla 9, 10)
             new Row("iron_small",       Blocks.IRON_ORE,        Blocks.DEEPSLATE_IRON_ORE,         12, 0.0f,   3,  0,  -128,   72, false, Where.ALL), // vanilla: bottom..72; 3x size, ~1/4 the count (vanilla 4, 10)
-            new Row("copper",           Blocks.COPPER_ORE,      Blocks.DEEPSLATE_COPPER_ORE,      10, 0.0f,  16,  0,   -16,  112, true,  Where.ALL),
-            new Row("copper_large",     Blocks.COPPER_ORE,      Blocks.DEEPSLATE_COPPER_ORE,      20, 0.0f,  16,  0,   -16,  112, true,  Where.DRIPSTONE),
+            new Row("copper",           Blocks.COPPER_ORE,      Blocks.DEEPSLATE_COPPER_ORE,      10, 0.0f,  10,  0,   -16,  112, true,  Where.ALL), // 2026-11-29: count 16 -> 10 (user: copper a bit too common)
+            new Row("copper_large",     Blocks.COPPER_ORE,      Blocks.DEEPSLATE_COPPER_ORE,      20, 0.0f,  10,  0,   -16,  112, true,  Where.DRIPSTONE), // 2026-11-29: count 16 -> 10
             new Row("gold",             Blocks.GOLD_ORE,        Blocks.DEEPSLATE_GOLD_ORE,         9, 0.5f,   4,  0,   -64,   32, true,  Where.ALL),
             new Row("gold_lower",       Blocks.GOLD_ORE,        Blocks.DEEPSLATE_GOLD_ORE,         9, 0.5f,   0,  2,  -128, -112, false, Where.ALL), // vanilla: -64..-48, 0-1 per chunk
             new Row("gold_extra",       Blocks.GOLD_ORE,        Blocks.DEEPSLATE_GOLD_ORE,         9, 0.0f,  50,  0,    32,  256, false, Where.BADLANDS),

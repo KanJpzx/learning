@@ -1013,3 +1013,339 @@ Order: 1. test + commit today's changes, 2. Dry continent rebuild, 3. badlands G
 Earth-like continents: Mix + Frozen = one supercontinent (Europe / Asia; Frozen already sits on Mix land), Dry =
 Africa (separate), Tropical = islands (South-East Asia) plus one big jungle continent near them (Amazon). Mix
 currently generates beautifully: protect it. Islands / archipelagos low priority.
+
+## v8.0 (2026-11-30) — Dry continents rebuilt from plain noise (NOT yet tested in game)
+Why: in World 90 only the last biome step saw the v7 continent; terrain + climate ignored it (custom
+`meowskis:dry_continent` density function). v8 removes that type completely (DryContinent / DryContinentMap deleted).
+- **Continents** (tools/GenClimate.java): `climate/dry_x` = `meowskis:dry_land` noise (-11 [1, 0.25], at 1/SIZE) - 0.6.
+  A continent is a rare peak. Scratch `drysim/DrySim2` (4 seeds, 120k x 120k): ~1.9k across (p10 0.86k, p90 3.8k),
+  ~1% of the map, nearest Dry from a random spot p50 ~8k (p10 2.5k).
+- **Biome split**: `meowskis:dry_split` noise (-8 [1, 0.3] at 0.8) cut at -0.13 / 0.11 -> savanna / desert / badlands,
+  organic shapes, mean 32 / 33 / 34 %, different per continent (user: no pizza, badlands ~30-40, others ~30-35).
+- **Land** (`dry_continent_land.json`, plain splines on dry_x): solid land inland (clamp 0.08..0.3), coastline -0.17, a
+  moat of shallow sea (clamp -0.45..-0.3) out to dry_x -0.06 (~440 blocks), fading back by -0.1.
+- **Climate**: warm floor while dry_x > -0.2 (~1.5k past the coast), gone by -0.35, so moat = warm ocean and nothing
+  cold nearby. Inland ranges fade out near continents; no swamps within ~1.1k.
+- **DryBiomes**: on a continent = the climate is in the Dry group (only a continent can give that); area from humidity.
+- **Variants (simple, for a first look)**: savanna plateau / windswept savanna in big patches at any height; wooded
+  badlands in big patches, eroded badlands ~10%.
+- **Spawn**: SpawnTargetMixin rejects spawn spots with Dry climate within 5k (coarse map sampled once).
+- `/climate` now says `dry continent: YES, <area>` from the climate.
+- Next: test in a new world; then the Grand Canyon badlands (C).
+
+## v8.1 (2026-11-29) Dry land fix
+- Test: the continent had the Dry climate (`group=Dry`, `dry continent: YES`) but `C=-1.11` (deep ocean, the mushroom-island level), so the land was sea floor with a few flat badlands bumps; savanna/desert under water (`/locate savanna` gave Y -116).
+- Cause: the wrapper on `tectonic:noise/raw_continents` (`dry_continent_land.json`, v7 + v8) never took effect.
+- Fix: the Dry land now goes into `continents_noise.json` (wrapper on `tectonic:__constants/noise/continents`, the one that makes the Mix continents), written by GenClimate. It works on |noise|: moat |n| 0.26-0.34 (raw -0.45..-0.3), coast 0.44 (raw -0.17), inland 0.63-0.85 (raw 0.08-0.3). `dry_continent_land.json` deleted (its +0.3 mountain push was never active either).
+- Also today: giant veins ~50% fewer (`GiantVeins.MASK_KEEP_ABOVE`), cheese caverns 1.5x (`cave_cheese_scale.json`), `/finddry [radius]` (op) fast Dry finder.
+
+### v8.1 test result (2026-11-29, 16:43): STILL BROKEN, open for the next session
+User report: "it generates at -111, /finddry didn't find a continent, there's no continent at all, no badlands any more, savanna generates next to plains."
+From run/logs/latest.log (that world):
+- `/finddry` (293 ms) answered: badlands -10746 ~ -4992 (13.5k away), desert -7290 ~ 2688 (9.1k), savanna -3194 ~ 2560 (5.1k). So the Dry CLIMATE exists at those spots (the command reads only the climate). It works as a finder; the land just isn't there.
+- `/locate biome badlands` from there: [-10746, **-112**, -5280]. The badlands column is under water; /locate reports a deep Y.
+- `/climate` there: `biome=badlands group=Dry surfaceY=63 estSurfaceY=24.8 || C=-0.4066 E=-0.4324 T=0.3570 H=-0.7371 W=-0.0954` and `dry continent: YES, badlands area`.
+- `/locate savanna`: [-9295, 80, -4927], 1.5k away, next to plains.
+
+What this tells us:
+1. The new continents_noise wrapper IS active: C moved from -1.11 (v8) to -0.41. -0.41 is exactly the MOAT level (|n| clamp 0.26-0.34 gives raw -0.45..-0.3).
+2. But by the climate, this spot is far inland: T = 0.21 + 1.5 x dry_x gives dry_x = 0.098, which is past SHORE (0.06), so the land weight should be 1 and C should be +0.08..0.3.
+3. So inside the continents wrapper, dry_x is NOT the value the climate sees (the sea weight fires, the coast and land weights don't). The same `meowskis:climate/dry_x` file gives different answers in the two places.
+   Suspects to check first next time:
+   - The continents constant may be evaluated at other coordinates. Tectonic's `config_noise` / continents path may scale x/z (continents `scale` config, horizontal scaling), and our dry_x inside it uses the raw context. Compare the continents scale in run/config/tectonic.json.
+   - A flat_cache / cache_2d sampled at a different resolution (quart vs block). Unlikely to give 0.1 noise difference.
+   - raw_continents's own spline could map |n| differently than assumed (`ocean_offset` -0.8 + spline(|n|), points 0/0, 0.4/0.575, 0.48/0.68, 0.55/0.8, slope 1 after). Recheck with an in-game value.
+   Cheapest proof: add a `/climate` line printing `dry_x` computed directly, and `tectonic:__constants/noise/continents` / `tectonic:noise/raw_continents` from the registry at the player position.
+4. "Savanna near plains": with the land missing, only small bits of the continent stick out, and DryBiomes turns dry biomes off the continent into plains, so the edges mix.
+5. Earlier user remark (unclear, ask): "our veins stick out in the surface / open space, flat, sink into the ocean". Probably the flat badlands bumps of the broken continent, maybe the giant ore veins. Ask which.
+
+Alternative if the wrapper keeps failing: drop the land-via-Tectonic approach and raise the Dry land in `mountain_lift.json` (offset/final wrapper, proven to work): add an offset lift on dry_x > 0 (land) and a dip in the moat. Terrain would then not depend on raw_continents at all. The climate C stays ocean-ish, but our biome code already decides Dry from the climate, not from C.
+
+### State at end of session (2026-11-29), all UNCOMMITTED (last commit c300e14)
+- Dry v8 (plain-noise continents, climate side works: warm ocean, Dry group, 3 areas) + v8.1 land attempt (continents_noise.json now generated by GenClimate, dry_continent_land.json deleted). Land does not work yet (above).
+- Giant ore veins ~50% fewer: `GiantVeins.MASK_KEEP_ABOVE = 0.0` (slow mask noise from ORE_GAP x0.1; raise = fewer, lower = more). Not yet checked in game.
+- Cheese caverns 1.5x bigger: `lithostitched/worldgen_modifier/cave_cheese_scale.json` (replaces tectonic:cave/cheese, cave_cheese noise xz 0.667 / y 0.444; cheese_additive still 0.27). Not yet checked in game.
+- `/finddry [radius]` (op level 2, default 16000): climate-only Dry finder, every 128 blocks, click a line to get a /tp command. Works (293 ms).
+- Before committing, revert v8.1 or fix it, so the Mix continents stay exactly as before.
+
+## v9 (2026-11-29) — Dry continents dropped (NOT yet tested in game)
+User: drop the continent idea. Dry is a region on normal land again, like v6 (World 75 had badlands + canyons there).
+- `climate/dry_x` = aridity - base - DRY_SHIFT (0.06): Dry touches Mix, ~7% of land, nearest typically ~2k.
+- Kept from v8: savanna / desert / badlands split by the `dry_split` noise (organic areas, ~1/3 each, no pizza, no rings),
+  savanna plateau / windswept savanna + wooded / eroded badlands in big patches, DryBiomes (Dry biomes only inside a
+  Dry climate, else plains), Grand Canyon plateau + canyons in the badlands area (plateau rises over dry_x 0..0.04).
+- Removed: warm sea / warm floor, moat, Dry land wrapper, `dry_land` noise. `continents_noise.json` and
+  `SpawnTargetMixin` reverted to the committed versions (Mix continents untouched; spawn just never ON Dry).
+- Inland ranges fade out just before a Dry edge (dry_x -0.08 -> -0.02).
+- Test: `/finddry`, then `/biomecensus` inside: savanna + desert + badlands all there, badlands is a high plateau with
+  canyons (not low / underwater), no sand mountains.
+
+## v9 (2026-11-29, earlier session, not written up then): fallback built
+GenClimate v9 = Dry as a region on normal land again (v6 style, dry_x = aridity - base - DRY_SHIFT), no moat / land of
+its own; continents_noise.json back to the committed (Mix only) version; SpawnTargetMixin back to "not on Dry". Untested.
+
+## v10 (2026-11-29): Dry continents, land via mountain_lift — LAST TRY (user gives it 1-2 h, then v9)
+Switch: `GenClimate.DRY_CONTINENTS` (true = v10, false = v9; re-run GenClimate after flipping).
+- dry_x from the dry_land noise again (v8 numbers). Climate: warm floor round continents (T >= 0.25 near the coast,
+  0 by dry_x -0.2, off by -0.35, applied before the hot cap); inland ranges fade by dry_x -0.13.
+- LAND + MOAT now in `mountain_lift.json` (offset/final, the proven wrapper), `GenClimate.dryLand`: ground raised to at
+  least -0.42 (~Y73) at the coast -> -0.26 (~Y94) inland, +-0.1 dry_hills; moat dry_x -0.115..-0.025 sunk to -0.62
+  (~Y48). Tectonic's continents / C are NOT changed, so the climate C under a continent is still "ocean".
+- badlands / desert masks no longer need Tectonic land (they did: that alone switched the plateau off at sea); the
+  mesa pull now starts from the lifted ground, not the raw sea floor.
+- DryBiomes: on a continent, ocean / beach / mushroom picks become the area biome where estimated ground >= Y62.
+Test: new world, `/finddry`, tp there, check: land at ~Y70-100, badlands plateau ~Y140-165, shallow sea round it,
+`/climate` estSurfaceY ~ surfaceY. Known: the moat over old Mix land will be "river" biome (FloodedLand), not warm ocean.
+If it fails: DRY_CONTINENTS = false, re-run GenClimate, test v9.
+v10 test result: just a flat island. Dry continents GIVEN UP for good (user, 2026-11-29); v10 code removed.
+
+## v11 (2026-11-29): Dry back on normal land (v9) + user rules (NOT yet tested in game)
+User rules: Dry may never be near Frozen; Dry must not climb high (badlands used to run up mountain tops); badlands =
+tall mesa with canyons down to ~Y70 so there is no water (no sea, rivers or lakes in the canyons).
+- No Frozen near Dry: dry_x - 3 x max(0, 0.05 - T) (Dry only in warm climates) + a temperature floor round Dry regions
+  (T >= -0.05 near the edge, >= -0.4 by dry_x -0.15, off by -0.3; Frozen is < -0.45).
+- Not high: inland ranges end by dry_x -0.06 (was -0.02); savanna squashed above ~Y108 (new border/savanna_mask);
+  desert squash as before (above ~Y90); flattening starts just outside the Dry edge.
+- Badlands: MESA_PULL 0.85 -> 1.0 (perfectly flat tops, no Tectonic mountains poking out); mesa_top raised from
+  0.08-0.30 (~Y137-165) to 0.25-0.52 (~Y159-194); canyon floor unchanged at -0.45 (~Y70); the plateau rises out of the
+  desert side of the split (escarpment) instead of a wall at the biome line. No river deepening in badlands (as before).
+- Possible side effect: Dry may be a bit rarer (cool spots excluded). Check with /finddry.
+- Not controlled: Streams/Reflowing rivers could still run through badlands canyons.
+
+### v11b (2026-11-29): badlands missing fix + continent leftovers removed
+- v11 test (17:34): `/finddry` 16k: badlands NONE, desert 10.7k, savanna 4.2k; /locate badlands failed.
+- Cause: the climate humidity arrives in game squeezed ~0.87x (every badlands /climate reading H = -0.735..-0.743 where
+  GenClimate wrote -0.85; source unknown, Tectonic's router only adds 0). The badlands cut was -0.725, so badlands sat
+  0.01 from vanishing and in the new world never made it (desert was on its edge too).
+- Fix: dry_humidity savanna -0.4 / desert -0.65 / badlands -1.0, cuts -0.46 / -0.76 (DryBiomes.CUT_*, ElevationBiomes
+  uses the same constants). Safe for any squeeze 0.76x..1.15x. Dry temperature starts at 0.25 (was 0.21) for the same reason.
+- Wording: /finddry "Dry area search", /climate "dry region: YES, <area>". No continent logic left in Dry.
+
+## v12 (2026-11-29): Dry family rework + vein surface fix (NOT yet tested in game)
+User decisions: no distance-from-spawn rule (dropped); Dry rare but big, find one every ~6-7k; each Dry biome area
+max ~1200 blocks; badlands = Colorado Plateau with dense branching canyons (max ~100 wide, ~500 long), no eroded
+badlands (badlands + wooded badlands only); savanna uses all three (savanna, plateau, windswept); savanna mountains
+low, ~Y180-260. Frozen rare-and-big: discuss later.
+- Climate: dry_x = dry_region noise (-12 [1, 0.25] at xz 0.75) - 0.45, minus 3 x max(0, -0.2 - T). Not the aridity
+  noise any more (Tropical still is). Sim: regions ~3k across (p90 4.8k), 6.6% of map, nearest from a random spot
+  p50 ~3k / p90 ~6.9k. Dry temperature starts at 0.35; humidity a flat -0.6 (only marks Dry).
+- Areas: dry_split -9 (areas up to ~1200). Java reads the area from the dry_split noise itself (DryBiomes.slice via
+  the world's RandomState, registered by new mixin/RandomStateMixin), NOT from humidity (the in-game humidity squeeze
+  varies, 0.6-0.87x seen: savanna -0.4 read as -0.24).
+- Badlands: steep-sided buttes near the desert side (buttes noise -7) closing into the plateau further in
+  (badlands_mask); floor between buttes flattened like desert (~Y90); plateau Y160-195; main canyons canyon_main -9
+  (~every 250-400 blocks, ~100 rim to rim, stepped), side canyons canyon_side -8 (~30 wide) only within ~250 of a main
+  canyon and shallower further out (tree-like), floors ~Y70. Wooded badlands only on tops (>= Y135, patch3).
+- Savanna: flattened above ~Y108 except mountain areas (savanna_mtn, ~20%), lifted 0.7 + 0.6 ridge (offset cap 1.02 =
+  ~Y260). Windswept savanna >= Y155 or steep highlands, plateau on smoothed ground >= Y115 or big patches.
+- Veins: GiantVeins never places a vein block within 12 blocks of the estimated ground (lowest of 5 columns), so no
+  blackstone / calcite blobs replacing dirt at the surface (coal reaches Y140, emerald Y220).
+
+### v12b (2026-11-29): Dry decided in Java from the noise (test 18:44: /finddry found NO Dry within 16k)
+- The climate group check (T >= 0.2 and H < -0.1 from the sampler) failed everywhere, so nothing counted as Dry.
+  The in-game T / H are changed by an unknown, varying amount (the same squeeze as before).
+- Fix: DryBiomes decides "in a Dry region" from the dry_region noise itself (dryX = noise(x*0.75, z*0.75) - 0.45,
+  the exact climate/dry_x formula) and the area from dry_split. ElevationBiomes and SpawnTargetMixin use it too (a
+  climate cell that says Dry outside a region counts as Mix). The cold term was taken out of dry_x so Java and the
+  terrain JSON match exactly; the temperature floor still keeps Frozen ~1.9k+ from any Dry edge.
+- /climate now prints dry_x, the T it should have in Dry (0.35 + 1.5 dry_x), and T / H at y=0, and logs the
+  temperature function tree once (to find the squeeze).
+
+## v13 (2026-11-29): FOUND IT — our climate never ran; Dry now follows Tectonic's climate (NOT yet tested)
+- Test 19:05: /climate's logged temperature function tree = Tectonic's noise x 2.2 + 0 + 0 + 0. The Lithostitched
+  wrappers climate_temperature.json / climate_vegetation.json (target minecraft:overworld/temperature / vegetation)
+  NEVER took effect (no error logged). Wraps on tectonic:* targets do work (mountain_lift, continents). So every
+  climate design since v3 (Dry / Tropical / Swamp regions, caps, floors) was never live; the "humidity squeeze" was
+  just Tectonic's own values. v12b put Dry terrain + biomes where the real climate was Frozen (T -0.68).
+- User chose B: keep Tectonic's climate (the Mix they like), Dry follows it like the other groups.
+- Dry = hot + dry core: dry_x = min(T - 0.35, -0.3 - H) on tectonic:__constants/noise/temperature / vegetation
+  (= exactly what the biome sampler returns). Sim (drysim3/DrySim3): 8.5% of the map, regions ~6.7k across,
+  nearest p50 ~5.3k. The milder hot + dry edge is hot Mix (new TABLE cells t 4-5, h 0-1). Can't touch Frozen.
+- Removed: climate wrappers, climate/temperature, humidity, base, tropical_x, dry_humidity, aridity + dry_region
+  noises. Kept: dry_x, dry_split, wet_x (inland ranges), all v12 terrain (Colorado badlands, savanna mountains).
+- If we ever want our own climate: wrap tectonic:__constants/noise/temperature / vegetation (tectonic targets work),
+  with copies of the raw constants as inputs to avoid a cycle.
+
+### v13b (2026-11-29): three Dry bugs from the 19:25 test
+1. "Badlands at Y -100" (since v7!): SurfaceBiomeMixin runs at EVERY height, and DryBiomes turned every non-sea pick
+   in a Dry column into the area biome, cave biomes included (lush caves / dripstone / deep dark), even under the
+   sea. /locate found those first. Fix: DryBiomes never touches LUSH_CAVES / DRIPSTONE_CAVES / DEEP_DARK (and leaves
+   mushroom fields alone).
+2. "DryBiomes: no RandomState for this sampler" -> every Dry spot savanna: chunk generation passes a per-chunk cached
+   sampler, never the RandomState's own. Fix: RandomStateMixin hands over the overworld's (non-legacy) RandomState
+   and DryBiomes keeps its dry_split noise (seed + key only, so the same noise the terrain JSON uses).
+3. /finddry counted Dry climate over the sea (the 19:25 spot: C -0.36, ocean). Now land only (est. ground >= 64).
+Note: Tectonic's climate ignores land / sea, so a Dry core can sit over the ocean; then it is just warm ocean.
+
+## v14 (2026-11-29): Dry layout = warm Mix -> savanna band -> desert / badlands core (NOT yet tested)
+User: "savanna -> desert -> badlands" looked like thin lines (one noise cut in three always puts desert as a strip
+between). Wanted: savanna between Mix and the rest; desert / badlands free in the core, ~50/50 but varying.
+- dry_core = dry_x - 0.06 - 0.03 x dry_wobble(-9): <= 0 = savanna band (~450 blocks deep, wobbly inner line).
+- dry_area = dry_split(-10 at 0.8, ~1-2k blobs) + 0.35 x dry_bias(-11, tilts each region): core + > 0 = badlands,
+  core + <= 0 = desert. No in-between strip.
+- Sim (drysim3/DrySim4): savanna / desert / badlands ~42 / 28 / 30 % (per region savanna 9-100 %). A 1k band
+  (0.14) gave 67 % savanna: regions aren't deep enough.
+- Terrain follows: savanna flattening + savanna mountains in the band (mountains kept off the core), floor
+  flattening in the whole core, badlands plateau / buttes rising from the badlands blob's border, canyons as before.
+- v14b (user: "flat badlands is just flat"): the plateau transition was ~0.06 dry_x deep + 0.14 dry_area wide, so the
+  outer half of a badlands blob was flattened floor (~Y90) with ~10% buttes. Now edge = min(ramp(core, 0, 0.025),
+  ramp(area, 0, 0.05)), raw = 1.6 edge - 0.4 + 0.45 buttes: narrow butte strip (~1/3 buttes), plateau right after.
+  Plateau tops get rolling hills: mesa_top + 0.25 x mesa_hills (-8 [1, 0.5, 0.25]).
+
+## v15 (2026-11-29): Dry biomes decided by climate + ground, nothing forced (NOT yet tested)
+User: stop forcing zones ("the shapes feel controlled"); only limits: warm climate, never near cold, big; deserts
+flat; Colorado plateau badlands, but desert and canyons must not mix.
+- Dry region = hot + dry core of Tectonic's climate (v13). Inside, the climate picks the side: humidity < -0.5 =
+  arid side (sim DrySim5: ~45 % of a region on average, 0-89 % per region), else savanna side. A region can be all
+  savanna, all arid, or both.
+- Arid side: flattened (desert_mask = whole arid side). Badlands plateau ONLY where Tectonic's raw ground is raised
+  (marker ramp -0.32..-0.18 = ~Y86-104, with buttes at the foot), then mesa_top (+hills) and canyons as before.
+  Biome by real ground: >= Y120 (surface or ~200-block average) = badlands (wooded on tops), lower = desert.
+- Savanna side: Tectonic's terrain, mountains capped above offset 0.55 (~Y197, squash 0.7 -> tops ~Y200-240).
+  Savanna < Y115 avg, plateau >= Y115, windswept >= Y155 or steep highland.
+- Removed: dry_split / dry_wobble / dry_bias / savanna_mtn / savanna_ridge noises, savanna lift, dry_core /
+  dry_area, RandomStateMixin (no Java noise needed any more).
+- v15b (test 21:19: nearest Dry land 15.6k, no arid side within 16k; user: never beyond 10k): SpawnTargetMixin
+  samples Dry land once (every 256 blocks out to 22k), then picks the closest good continent spot (rings out to
+  ~12.3k) with arid-side land (desert / badlands) within 9k, else any Dry land within 9k, else the old rule.
+- v15c (user: desert and badlands should be separate; savanna next to meadow / pine; mountains with badlands and
+  savanna; badlands small, no canyons):
+  - arid areas are desert OR badlands by the very slow dry_kind noise (-13, > 0 badlands): rarely touch.
+  - a badlands area is the plateau all over (badlands_mask = the plateau: edge = min(kind ramp 0..0.12, humidity
+    ramp -0.5..-0.56, dry_x ramp 0..0.04); butte strip at the border), canyons as before. No more "only on raised
+    Tectonic ground" (that made badlands small patches without canyons). Biome still by height (>= Y120 badlands).
+  - hot Mix rows (t 4-5): warm biomes at every height (forest instead of taiga / meadow), no windswept on steep
+    highland, no meadow corridors.
+  - inland ranges end ~1-2k before a Dry region (ramp dry_x -0.12..-0.25, was -0.06..-0.14).
+- v15d (user: desert too high, not mostly flat): desert squash level -0.3 -> -0.36 (~Y82), squash 0.8 -> 0.95 (a Y300
+  Tectonic mountain ends ~Y93); flattening full already at the region edge (onDryFlat ramp dry_x -0.04..0) and where
+  desert begins (desert_mask ramp humidity -0.44..-0.5, was the soft -0.45..-0.55 "arid" ramp). Biome badlands only
+  >= Y140 (was 120), so left-over desert hills never become badlands.
+- v15e (user: badlands again a mountain; wants a fixed-height plateau with ~70-deep branching canyons; Mix must bend
+  down to Dry; no badlands boulders):
+  - plateau mesa_top ~Y129-142 (levels 0.02 / 0.06 / 0.1 / 0.12 + 0.05 bumps), canyon floor -0.47 (~Y67): canyons
+    ~65-75 deep and dry (user suggested Y100-120, but 70 deep from there would be under sea level = water).
+  - desert / savanna flattening without the land mask (it only lowers; with it, coastal mountains stayed tall and
+    became "badlands mountains").
+  - edge_mask: in a ~1.1k strip outside a Dry region the ground is capped (dry_x -0.15 no cap -> -0.02 full, level
+    0.2 = ~Y153, squash 0.9).
+  - biome: badlands >= Y112 (surface or average), wooded badlands on tops >= Y125.
+  - badlands_boulders biome modifier removed (datagen).
+- v15f (user: badlands always with desert, micro size): the plateau needed kind ramp 0..0.12 on the slow -13 noise
+  (~1-2k blocks), humidity ramp -0.5..-0.56 (~450) and dry_x ramp 0..0.04 (~300) ALL full; elsewhere the arid side
+  was flattened = desert biome. Now sharp: kind 0..0.015, humidity -0.5..-0.515, dry_x 0..0.012. A badlands-type area
+  is plateau almost to its edge with a ~50-150 butte strip. Desert only where a desert-type area meets it.
+- v15g (user: badlands is its own thing; savanna + desert belong together): dry_kind (-13, sharp at 0) makes a whole
+  Dry region a BADLANDS region (plateau + canyons everywhere, both humidity sides; wooded badlands on plateau tops
+  of its less dry side, H >= -0.5; the floor round the buttes is badlands too) or a SAVANNA-DESERT region (savanna
+  side + flat desert). Java reads dry_kind again via the restored RandomStateMixin (overworld = non-legacy only).
+  DryBiomes.slice: 0 badlands region, 1 desert, 2 savanna. Spawn prefers a badlands region AND desert within 9k,
+  then either, then any Dry land.
+- v15h (user: savanna plateau became mountains; Dry a bit too common; iron too common above Y80):
+  - Dry core 0.35 / -0.3 -> 0.42 / -0.37 (GenClimate + DryBiomes): 8.5 % -> 6.3 % of the map, regions ~6.2k.
+  - savanna cap 0.55 / 0.7 -> 0.0 (~Y127) / 0.85 (a Y300 mountain ends ~Y153); windswept savanna >= Y140,
+    plateau >= Y112 (smoothed).
+  - ModOres iron_upper (Y80-384): size 27 -> 20, count 22 -> 8.
+
+---------------------------------------------------------------------------------------------------------------------
+## >>> START HERE (written 2026-11-29 late, for the next session) <<<
+---------------------------------------------------------------------------------------------------------------------
+
+### Bug found in the last test (22:17): forest / flower forest up to Y250+ in hot Mix mountains
+Evidence (run/logs/latest.log, /climate):
+- forest   feetY 257 surface 254 smoothY 219 | T 0.264 H 0.185  (group Mix, hot row t=4, column h=3)
+- forest   surface 241 smoothY 216           | T 0.233 H 0.165
+- forest   surface 264 smoothY 230           | T 0.212 H 0.138
+- snowy_slopes at 268-276 (the snow line still works)
+- /biomecensus 1000 around -1305 -1910: forest 31 %, flower_forest 5.7 %, among frozen/jagged peaks + snowy slopes
+  (a hot mountain area, ~5.6k from the nearest Dry region: dry_x -0.49 .. -0.55).
+CAUSE (my regression, v15c): to keep meadow / pine away from savanna I changed the hot Mix rows (TABLE t 4-5 in
+ElevationBiomes) to forest on the HIGH and ALPINE bands (was taiga / meadow), and switched off windswept forest/hills
+and the meadow corridors for t >= 4. That applies to ALL hot Mix, not only next to Dry. So hot mountains everywhere
+grow forest up to the snow line.
+FIX (prepared, not applied):
+1. Restore the hot rows to the pre-v15c cells (high = T (taiga family -> taiga / pine forest / old growth),
+   alpine = M (meadow)): cell(t,0) P P T M SP; (t,1) P F T M SP; (t,2) P F T M SP B; (t,3) F B T M FF; (t,4) F F T M FF B.
+2. Make the "warm only" rule depend on distance to Dry instead of the climate row: near a Dry region
+   (DryBiomes.dryX(...) > -0.15, the same ~1.1k strip as edge_mask where the ground is capped at ~Y153) use a
+   warm table (high / alpine = forest, no windswept, no meadow corridor); everywhere else the normal bands.
+   Since that strip is capped at ~Y153, the warm table there only ever sees low / mid / a little high ground anyway.
+3. Re-check: hot mountains far from Dry -> forest low, taiga / pine forest high, meadow alpine, snow above.
+   Run /biomecensus 1000 on a hot mountain area: forest should drop well under 31 %, taiga / pine / meadow back.
+
+### v16 (2026-11-30): FIX APPLIED (compiles, NOT yet tested in game)
+User answers: hot Mix far from Dry = taiga / pine high + meadow on top (as before); no hard forest ceiling, the
+bands are enough. Done in ElevationBiomes: hot rows (t 4-5) restored to T / M on high / alpine; new WARM table
+(the old v15c warm cells) used only when t >= 4 and DryBiomes.dryX > NEAR_DRY (-0.15, the edge_mask strip). Windswept
+and meadow corridors are off only in that strip, no longer for all t >= 4. Next: test checklist item 1.
+
+### v16b (2026-11-30): taller mountains, max ~Y420 (NOT yet tested in game)
+User: jagged peaks / mountains taller, up to ~420. GenClimate: HIGH_LIFT 2.1 -> 2.35 (more of each tall range climbs
+high), soft cap's last point MAX_OFFSET + 0.3 -> + 0.6 (bends over gently, no flat tops). MAX_OFFSET stays 2.15
+(ground ~Y403, jagged tips ~Y420, under max_y 448). Check: summits ~Y400-420, no flat-topped ranges, low ranges same.
+
+### v16c (2026-11-30, NOT yet tested in game)
+- Desert only on low ground (ElevationBiomes.DESERT_MAX_Y 100 smoothed, spot < 112); higher desert-side ground =
+  savanna family (savanna / plateau / windswept). User saw jagged peaks next to desert: need /climate coords if it stays.
+- Badlands mineshafts removed: data/minecraft/tags/worldgen/biome/has_structure/mineshaft_mesa.json replace -> empty.
+- Mushroom fields tints match mycelium top (#6F6265 avg): grass 0x8E7E81, foliage 0xC4AEB3 (texture gray 199 / 144).
+- Dungeons: user will build a structure (NBT) for a full rework; requirements sent to the user. User: same placement
+  as vanilla dungeons (where / how often), only the build is bigger. Waiting for the .nbt.
+
+### v16d (2026-11-30): ROOT CAUSE of "mountains / forest / snow at Dry edges" (NOT yet tested in game)
+Test 11:37-11:40 (/climate): Y229-274 ground, forest at 240-255 and snowy slopes at 274, all at dry_x -0.011..-0.034,
+i.e. inside the edge strip that should be capped at ~Y153. estSurfaceY (router depth = our wrapped offset) was 218-263,
+so the cap never fired: edge_mask was ~0 in the terrain JSON while Java's dryX said -0.01. The JSON read the climate
+through tectonic:__constants/noise/temperature / vegetation (type tectonic:config_noise), which evidently doesn't
+evaluate right inside our Lithostitched wrapper. Same reason desert sat on mountains (desert_mask dead too).
+Fix: GenClimate T / H = plain minecraft:shifted_noise (minecraft:temperature / vegetation, xz 0.067) x 2.2, exactly the
+tree /climate logged. Check next test: ground within ~1k of Dry <= ~Y165, flat desert, savanna capped, badlands plateau.
+
+### v16e (2026-11-30): peaks consistently tall (NOT yet tested in game)
+Test 12:57: frozen_peaks at surface 256 / 262 / 362 (smoothY 277-283, estSurface 285-298): peaks on mid mountains.
+- ElevationBiomes: PEAK_MIN 260 -> 300 (+ group shift), and peaks also need smoothed ground >= peak line - 45
+  (PEAK_BASE). Lower tops become snowy slopes / grove. Low ranges (Y200-280) get no peaks any more.
+- GenClimate lift shape: core reaches full lift sooner (0.75 at strength 0.62, 1 at 0.85; was 0.6 at 0.7, 1 at 1);
+  passes dip to 72% (was 55%). With HIGH_LIFT 2.35 (v16b), tall ranges should sit near the ~Y403 soft cap.
+- Check: peak biomes only ~Y300-420; tall ranges reach ~Y380-420 more evenly; low ranges green / snowy slopes.
+
+### Questions for the user (answered 2026-11-30, see v16 above)
+1. Hot Mix mountains far from Dry: back to taiga / pine forest high + meadow on top (as before)? Or something warmer
+   (e.g. birch / old growth birch high, meadow on top)? Cold biomes (pine / taiga / meadow) next to SAVANNA stay banned.
+2. Should forest have a hard ceiling everywhere (e.g. never above ~Y150 even in odd cases), or is the band system enough?
+3. The Dry tests still to do (nothing of v15e-v15h was looked at in game yet): see the checklist below.
+
+### State: everything since commit c300e14 is UNCOMMITTED (39 files, +668 / -207). Commit once the tests pass.
+What is in it (newest first; details in the v8-v15h sections above):
+- v15h: Dry rarer (core T >= 0.42 and H <= -0.37: 6.3 % of the map, regions ~6.2k); savanna capped at ~Y127
+  (squash 0.85; windswept >= Y140, plateau >= Y112); iron_upper (Y80-384) size 27 -> 20, count 22 -> 8.
+- v15g: Dry regions are a BADLANDS region (plateau + canyons everywhere, wooded badlands on its less dry side) or a
+  SAVANNA-DESERT region (savanna + flat desert), by the slow dry_kind noise (-13). Java reads it via RandomStateMixin
+  (overworld / non-legacy only). Spawn needs a badlands region AND desert within 9k (then either, then any Dry).
+- v15e/f: badlands plateau ~Y129-142 (+-5 bumps), canyons to ~Y67 (~70 deep, dry), sharp edges (narrow butte strip);
+  Mix capped to ~Y153 in a ~1.1k strip round Dry (edge_mask); flattening without land mask; badlands boulders removed.
+- v15d: desert squash level ~Y82, 95 % (flat).
+- v15/v15c: Dry biomes by climate + ground, nothing forced; ranges end ~1-2k before Dry; hot Mix warm-only <- THE BUG.
+- v13/v13b: FOUND that our climate wrappers (minecraft:overworld/temperature / vegetation) never ran; the game climate
+  is Tectonic's. Dry = hot + dry core of it. Cave biomes under Dry are no longer turned into badlands (the old
+  "badlands at Y -100"). /finddry land only.
+- Ores: coal_upper 30 -> 18, coal_lower 20 -> 12, copper 16 -> 10, copper_large 16 -> 10; giant coal ore share 0.6,
+  giant copper 0.65; giant veins never within 12 blocks of the ground surface (no more blackstone / calcite boulders).
+- Caves: cheese caverns 1.5x (cave_cheese_scale.json). /finddry, /climate prints dry_x + logs the temperature tree once.
+
+### Test checklist for tomorrow (new world each time, restart the game after a build)
+1. Hot mountains (after the fix): no forest above ~Y150-160 far from Dry; taiga / pine / meadow back; snow on top.
+2. /finddry from spawn: badlands region + desert + savanna, all within ~9k (spawn rule).
+3. Badlands region: plateau ~Y130-140, canyons ~70 deep down to ~Y67 (dry, no water), butte strip at the edge,
+   wooded badlands on the less dry side, no desert inside, no boulders.
+4. Savanna-desert region: desert flat (~Y82-95), savanna rolling highland (no mountains), savanna plateau /
+   windswept only on raised bits; around it only warm Mix (no pine / meadow / taiga touching savanna).
+5. Rarity: Dry feels rarer but still findable.
+6. Ores with /xray: coal, copper, upper iron (Y80+) all clearly less; giant veins never at the surface.
+7. Then COMMIT (one commit: "Dry rework on Tectonic's climate, ore + vein fixes").
+
+### Open ideas (later, not urgent)
+- If desert is too boring flat: gentle dunes (low noise, +-3-6 blocks) on the desert side only.
+- Frozen "rare but big" (user wanted to discuss later). Note: our climate isn't live; any Frozen change works like
+  Dry now (on Tectonic's climate + biome code), or we finally wrap tectonic:__constants/noise/temperature.
+- Port to 26.1 after the mod is finished (deps exist per user); keep things in data JSON where possible.

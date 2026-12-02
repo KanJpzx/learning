@@ -42,14 +42,36 @@ public final class GiantVeins {
     // ---------------------------------------------------------------------------------------------------------------
     public static final Type[] TYPES = {
             //       name        side   minY  maxY  stone ore             deepslate ore                     raw / storage block        filler                    richness
-            new Type("copper",   true,     0,   50, Blocks.COPPER_ORE,   Blocks.COPPER_ORE,                Blocks.RAW_COPPER_BLOCK,   Blocks.GRANITE,           1.0f), // vanilla
+            new Type("copper",   true,     0,   50, Blocks.COPPER_ORE,   Blocks.COPPER_ORE,                Blocks.RAW_COPPER_BLOCK,   Blocks.GRANITE,           0.65f), // vanilla spots; 2026-11-29 ore share 1.0 -> 0.65 (user: copper too common)
             new Type("iron",     false,  -60,   -8, Blocks.DEEPSLATE_IRON_ORE, Blocks.DEEPSLATE_IRON_ORE,  Blocks.RAW_IRON_BLOCK,     Blocks.TUFF,              1.0f), // vanilla
             new Type("lapis",    false,    0,   50, Blocks.LAPIS_ORE,    Blocks.DEEPSLATE_LAPIS_ORE,       Blocks.LAPIS_BLOCK,        Blocks.DIORITE,           0.8f),
             new Type("gold",     true,   -60,   -8, Blocks.GOLD_ORE,     Blocks.DEEPSLATE_GOLD_ORE,        Blocks.RAW_GOLD_BLOCK,     Blocks.CALCITE,           0.8f),
-            new Type("coal",     true,    56,  140, Blocks.COAL_ORE,     Blocks.DEEPSLATE_COAL_ORE,        Blocks.COAL_BLOCK,         Blocks.BLACKSTONE,        1.0f), // blackstone mix (2026-11-30)
+            new Type("coal",     true,    56,  140, Blocks.COAL_ORE,     Blocks.DEEPSLATE_COAL_ORE,        Blocks.COAL_BLOCK,         Blocks.BLACKSTONE,        0.6f), // blackstone mix; 2026-11-29 ore share 1.0 -> 0.6 (user: coal too common)
             new Type("emerald",  false,  100,  220, Blocks.EMERALD_ORE,  Blocks.DEEPSLATE_EMERALD_ORE,     null,                      Blocks.CALCITE,           0.35f),
             new Type("redstone", false, -124,  -68, Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE,    Blocks.REDSTONE_BLOCK,     Blocks.SMOOTH_BASALT,     0.9f),
     };
+
+    /**
+     * Vein count cut (2026-11-29, user: "decrease by 50%, kinda like diamonds"). A slow mask noise (~300-block blobs,
+     * bigger than a vein) switches whole vein areas off, so about half the veins are gone but the ones left keep their
+     * full size. 0.0 = keep ~50%; raise it to keep fewer, lower it (negative) to keep more.
+     */
+    public static final double MASK_KEEP_ABOVE = 0.0;
+    private static final double MASK_SCALE = 0.1;
+
+    /** Veins stay at least this many blocks under the (estimated, lowest nearby) ground surface. */
+    private static final int SURFACE_MARGIN = 12;
+    /** Below this the surface check is skipped (the ground is never that low; saves the lookup for deep veins). */
+    private static final int MIN_SURFACE_Y = -40;
+
+    /** Lowest estimated ground at this column and 4 blocks around it (catches cliff edges and steep slopes). */
+    private static int groundBelow(NoiseChunk chunk, int x, int z) {
+        int g = chunk.preliminarySurfaceLevel(x, z);
+        g = Math.min(g, chunk.preliminarySurfaceLevel(x + 4, z));
+        g = Math.min(g, chunk.preliminarySurfaceLevel(x - 4, z));
+        g = Math.min(g, chunk.preliminarySurfaceLevel(x, z + 4));
+        return Math.min(g, chunk.preliminarySurfaceLevel(x, z - 4));
+    }
 
     private static final int MIN_Y, MAX_Y;
 
@@ -84,11 +106,16 @@ public final class GiantVeins {
                 }
             }
             if (type == null) return null;
+            if (gap.getValue(x * MASK_SCALE + 7777.0, y * MASK_SCALE, z * MASK_SCALE) <= MASK_KEEP_ABOVE) return null;
             double strength = Math.abs(toggle);
             int edge = Math.min(type.maxY - y, y - type.minY);
             if (strength + Mth.clampedMap(edge, 0.0, 20.0, -0.2, 0.0) < 0.4) return null;
             RandomSource r = random.at(x, y, z);
             if (r.nextFloat() > 0.7F) return null;
+            // never at or near the ground surface: a vein block here is placed before the surface rules, so it
+            // would stay as a bare blackstone / calcite "boulder" where the dirt / sand should be (coal goes to
+            // Y140, emerald to Y220). Veins only fill the rock well below the ground.
+            if (y > MIN_SURFACE_Y - SURFACE_MARGIN && ctx instanceof NoiseChunk chunk && y > groundBelow(chunk, x, z) - SURFACE_MARGIN) return null;
             double ridged = -0.08 + Math.max(Math.abs(veinA.getValue(x * 4.0, y * 4.0, z * 4.0)),
                     Math.abs(veinB.getValue(x * 4.0, y * 4.0, z * 4.0)));
             if (ridged >= 0.0) return null;

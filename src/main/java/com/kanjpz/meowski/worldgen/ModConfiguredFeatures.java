@@ -86,6 +86,8 @@ public class ModConfiguredFeatures {
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> DENSE_FOREST_GRASS_KEY = registerKey("dense_forest_grass");
     public static final ResourceKey<ConfiguredFeature<?, ?>> TALL_GRASS_CLUMP_KEY = registerKey("tall_grass_clump");
+    /** Big tall grass / large fern patch (wooded badlands fields). */
+    public static final ResourceKey<ConfiguredFeature<?, ?>> TALL_GRASS_PATCH_KEY = registerKey("tall_grass_patch");
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> TALL_BIRCH_KEY = registerKey("tall_birch");
 
@@ -597,6 +599,13 @@ public class ModConfiguredFeatures {
         register(context, TALL_GRASS_CLUMP_KEY, Feature.RANDOM_PATCH,
                 new RandomPatchConfiguration(
                         16, 3, 2,
+                        PlacementUtils.filtered(Feature.SIMPLE_BLOCK,
+                                new SimpleBlockConfiguration(tallGrassWeightedProvider()),
+                                BlockPredicate.ONLY_IN_AIR_PREDICATE)));
+        // big patch: 96 tries over ~13 blocks across, so it reads as a field of tall grass / large ferns
+        register(context, TALL_GRASS_PATCH_KEY, Feature.RANDOM_PATCH,
+                new RandomPatchConfiguration(
+                        96, 6, 2,
                         PlacementUtils.filtered(Feature.SIMPLE_BLOCK,
                                 new SimpleBlockConfiguration(tallGrassWeightedProvider()),
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE)));

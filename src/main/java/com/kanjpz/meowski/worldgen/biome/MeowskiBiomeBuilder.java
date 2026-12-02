@@ -172,6 +172,7 @@ public final class MeowskiBiomeBuilder {
         // (BiomeDataMixin also adds them to the built-in biome registry, which startup / datagen validate this list against.)
         Climate.Parameter never = Climate.Parameter.point(3.0F);
         out.accept(Pair.of(Climate.parameters(never, never, never, never, never, never, 0.0F), ModBiomes.PINE_FOREST));
+        out.accept(Pair.of(Climate.parameters(never, never, never, never, never, never, 0.0F), ModBiomes.LAKE));
         // windswept hills / forest: only placed by ElevationBiomes (steep mountain sides), listed here so the source has them
         out.accept(Pair.of(Climate.parameters(never, never, never, never, never, never, 0.0F), Biomes.WINDSWEPT_HILLS));
         out.accept(Pair.of(Climate.parameters(never, never, never, never, never, never, 0.0F), Biomes.WINDSWEPT_FOREST));

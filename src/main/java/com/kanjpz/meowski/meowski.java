@@ -56,7 +56,6 @@ public class meowski {
         ModFeatures.register(modEventBus);
         ModBlockPredicates.register(modEventBus);
         com.kanjpz.meowski.worldgen.tree.ModTrunkPlacerTypes.register(modEventBus);
-        com.kanjpz.meowski.worldgen.density.DryContinent.register(modEventBus);
         XrayCommand.init(); // /xray: operator-only ore x-ray (ghost glow blocks, announced to everyone)
 
         // Register the item to a creative tab
@@ -111,6 +110,7 @@ public class meowski {
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
         ClimateDebugCommand.register(event.getDispatcher());
+        ClimateDebugCommand.registerFindDry(event.getDispatcher());
         XrayCommand.register(event.getDispatcher());
     }
 }

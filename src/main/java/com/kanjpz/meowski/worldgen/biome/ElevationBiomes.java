@@ -37,7 +37,10 @@ public final class ElevationBiomes {
      *  and snow ~60% up, so low ranges (Y200-280) stay green or get a little snow, big ones get real peaks. */
     public static final double HIGH_MAX = 165.0;
     public static final double SNOW_MIN = 215.0;
-    public static final double PEAK_MIN = 260.0;
+    public static final double PEAK_MIN = 300.0; // v16e (user: peaks consistently tall): was 260
+    /** v16e: peaks also need the ~200-block average this close to the peak line, so only big tall mountains get them
+     *  (a lone bump on a ~Y280 mountain is snowy slopes / grove, not a low frozen peak). */
+    private static final double PEAK_BASE = 45.0;
     /** Wide-scale slope (rise per block over ~200 blocks) from which a mountain side counts as steep: forests give way
      *  to windswept hills / windswept forest. Only big mountain sides get this steep at that scale, never small hills. */
     private static final double STEEP = 0.55;
@@ -85,15 +88,24 @@ public final class ElevationBiomes {
     private static final double TROPICAL_SPARSE_DEPTH = 0.07;
     /** Tropical: bamboo jungle only this deep (and only in patches). */
     private static final double TROPICAL_BAMBOO_DEPTH = 0.12;
-    /** Dry continent slices by climate humidity (DryContinent: savanna -0.42, desert -0.6, badlands -0.85). */
-    private static final double SLICE_SAVANNA = -0.51, SLICE_DESERT = -0.72;
+    /** v12 savanna: windswept savanna on the savanna mountains (ground at / above this Y, or steep high slopes),
+     *  savanna plateau on the foothills / highlands (smoothed ground above SAVANNA_PLATEAU_Y) and in big patches. */
+    private static final double SAVANNA_WINDSWEPT_Y = 140.0, SAVANNA_PLATEAU_Y = 112.0 /* v15h: savanna capped ~Y127-155 now */;
+    /** v12 badlands: wooded badlands only on the plateau / butte tops (ground above this Y). */
+    private static final double BADLANDS_TOP_Y = 125.0; // v15e: plateau tops ~Y129-142
+    /** v16c: desert only below this (smoothed ground; the spot itself may be up to 12 higher). Flat desert is ~Y82-95. */
+    private static final double DESERT_MAX_Y = 100.0;
+    /** v15 arid side: badlands where the ground (or its ~200-block average) reaches this Y (the plateau is ~Y160-195,
+     *  the flattened desert ~Y90 at most), desert below. */
+    private static final double BADLANDS_Y = 112.0; // v15e: plateau now ~Y129-142, flattened desert stays under ~95
     /** Dry core: wooded badlands where patch3 is above this (big patches, ~1/5); eroded badlands (spires) only where
      *  patch3 is below minus this (a few small patches, ~5%); the rest plain badlands. */
-    private static final double WOODED_BADLANDS_PATCH = 0.35, ERODED_BADLANDS_PATCH = 0.55;
+    private static final double WOODED_BADLANDS_PATCH = 0.35, ERODED_BADLANDS_PATCH = 0.4;
+    /** v8 (simple, so the user can see them first): savanna plateau where patch2 is above this, windswept savanna where
+     *  it is below minus WINDSWEPT_SAVANNA_PATCH (big patches, any height). */
+    private static final double SAVANNA_PLATEAU_PATCH = 0.3, WINDSWEPT_SAVANNA_PATCH = 0.4;
     /** Badlands: ground this far below its ~200-block average is a canyon floor. */
     private static final double CANYON_FLOOR = 12.0;
-    /** Dry savanna ring: savanna plateau / windswept savanna above this (smoothed) height. */
-    private static final double DRY_HIGH = 120.0;
     /** Swamps: mangrove swamp on the sea side of this continentalness (the coast), swamp further inland. */
     private static final double MANGROVE_COAST = 0.0;
     /** How far (continentalness) the mangrove / swamp line wanders, so it isn't a clean contour. */
@@ -124,6 +136,14 @@ public final class ElevationBiomes {
     @SuppressWarnings("unchecked")
     private static final ResourceKey<Biome>[][][] TABLE = new ResourceKey[6][6][];
 
+    /** v16: warm-only cells by humidity column, used for hot Mix near a Dry region (dry_x > NEAR_DRY). */
+    @SuppressWarnings("unchecked")
+    private static final ResourceKey<Biome>[][] WARM = new ResourceKey[6][];
+
+    /** v16: hot Mix uses WARM where dry_x is above this: the same ~1.1k strip as GenClimate's edge_mask, where the
+     *  ground is capped at ~Y153 anyway. Further away hot mountains get the normal taiga / meadow bands. */
+    private static final double NEAR_DRY = -0.15;
+
     static {
         ResourceKey<Biome> P = Biomes.PLAINS, SP = Biomes.SUNFLOWER_PLAINS, F = Biomes.FOREST, FF = Biomes.FLOWER_FOREST,
                 B = Biomes.BIRCH_FOREST, OB = Biomes.OLD_GROWTH_BIRCH_FOREST, D = Biomes.DARK_FOREST, T = Biomes.TAIGA,
@@ -151,10 +171,30 @@ public final class ElevationBiomes {
         cell(3, 3, F, B, T, M, FF, OB, null, null);
         // hot / very hot Mix (between Dry and Tropical)
         for (int t = 4; t <= 5; t++) {
+            // v13: the hot + dry edge round a Dry region (hot + arid / dry, but not the Dry core) is open hot Mix
+            // v16: back to the normal bands (taiga family high, meadow alpine); the warm-only rule (v15c) now lives
+            // in WARM and is used only near Dry (see NEAR_DRY), not in all hot Mix
+            cell(t, 0, P, P, T, M, SP, null, null, null);
+            cell(t, 1, P, F, T, M, SP, null, null, null);
             cell(t, 2, P, F, T, M, SP, B, null, null);
             cell(t, 3, F, B, T, M, FF, null, null, null);
             cell(t, 4, F, F, T, M, FF, B, null, null);
         }
+        // v16 warm-only cells (user: next to savanna only warm biomes, no meadow / pine / taiga): forest on the high
+        // and alpine bands (the snow line still applies). Same columns as the hot rows.
+        warm(0, P, P, F, F, SP, null, null, null);
+        warm(1, P, F, F, F, SP, null, null, null);
+        warm(2, P, F, F, F, SP, B, null, null);
+        warm(3, F, B, F, F, FF, null, FF, null);
+        warm(4, F, F, F, F, FF, B, FF, null);
+    }
+
+    private static void warm(int h, ResourceKey<Biome> low, ResourceKey<Biome> mid, ResourceKey<Biome> high,
+                             ResourceKey<Biome> alpine, ResourceKey<Biome> lowV, ResourceKey<Biome> midV,
+                             ResourceKey<Biome> highV, ResourceKey<Biome> alpineV) {
+        @SuppressWarnings("unchecked")
+        ResourceKey<Biome>[] row = new ResourceKey[]{low, mid, high, alpine, lowV, midV, highV, alpineV};
+        WARM[h] = row;
     }
 
     /**
@@ -196,7 +236,7 @@ public final class ElevationBiomes {
         // rugged AND right at the waterline: keep the stony shore, as a thin rocky strip only. Rugged coast higher up
         // is the group's normal land (cliff tops are forest / mangrove / dark forest, not a huge stony shore)
         if (c.slope >= STONY_SLOPE && c.surface < STONY_MAX) return null;
-        int group = MeowskiBiomeBuilder.group(c.t, c.h);
+        int group = group(c, quartX, quartZ, sampler);
         if (c.surface >= COAST_LAND || c.slope >= STONY_SLOPE) {
             ResourceKey<Biome> base = switch (group) {
                 case MeowskiBiomeBuilder.FROZEN -> Biomes.SNOWY_PLAINS;
@@ -221,7 +261,7 @@ public final class ElevationBiomes {
                 && !DRY_LAND.contains(key)) return null;
 
         Column c = column(quartX, quartZ, sampler);
-        int group = MeowskiBiomeBuilder.group(c.t, c.h);
+        int group = group(c, quartX, quartZ, sampler);
         double shift = lineShift(group, c.t);
         double y = c.surface + SNOW_WOBBLE * c.wobble;          // snow + peak lines: small wobble
         // birch / taiga / meadow lines: wobble (clumps) + a slow step: over big areas a whole zone sits a bit lower or
@@ -237,25 +277,31 @@ public final class ElevationBiomes {
 
         switch (group) {
             case MeowskiBiomeBuilder.MIX -> {
-                if (!mountain && !MIX_LAND.contains(key)) return null;
-                if (realMountain && y >= PEAK_MIN + shift) return peak(c);
+                // v13: DRY_LAND too: the hot + dry edge outside a Dry core gets Dry biomes from the climate grid; here it
+                // becomes hot Mix (table rows t 4-5, h 0-1)
+                if (!mountain && !MIX_LAND.contains(key) && !DRY_LAND.contains(key)) return null;
+                if (realMountain && y >= PEAK_MIN + shift && c.smooth >= PEAK_MIN + shift - PEAK_BASE) return peak(c);
                 // above the snow line + a margin it is snow even where flat: a high plateau between peaks must not be meadow
                 if (y >= SNOW_MIN + shift + (realMountain ? 0.0 : PLATEAU_SNOW)) return slope(c);
                 ResourceKey<Biome>[] cell = TABLE[c.t][c.h];
                 if (cell == null) return null;
+                // v16: warm-only (no taiga / pine / meadow / windswept) just for hot Mix next to a Dry region
+                boolean warmOnly = c.t >= 4 && WARM[c.h] != null && DryBiomes.dryX(
+                        QuartPos.toBlock(quartX), QuartPos.toBlock(quartZ), sampler) > NEAR_DRY;
+                if (warmOnly) cell = WARM[c.h];
                 int band = yl < LOW_MAX ? 0 : yz < MID_MAX ? 1 : yz < HIGH_MAX + shift ? 2 : 3;
                 if (band == 2 && c.smooth < TAIGA_MIN) band = 1; // too low for the taiga family: forest zone
                 // steep mountain sides up in the taiga / meadow heights: no normal forest can hold on there →
                 // windswept forest (taiga height, in patches) and windswept hills, one family with the meadow above.
                 // Lower down (birch / forest heights) steep ground keeps its normal biome.
-                if (steep && band >= 2) {
+                if (steep && band >= 2 && !warmOnly) {
                     return band == 2 && c.patch3 > -0.2 ? Biomes.WINDSWEPT_FOREST : Biomes.WINDSWEPT_HILLS;
                 }
                 // open corridors: where the lowland is plains, now and then (big patches) the forest zone above it
                 // stays open too, so plains run up and meet the meadow above (plains → plains → meadow → meadow)
                 if (c.patch3 > MEADOW_CORRIDOR && (band == 1 || band == 2)
                         && (cell[0] == Biomes.PLAINS || cell[0] == Biomes.SUNFLOWER_PLAINS)) {
-                    return band == 1 ? cell[0] : Biomes.MEADOW;
+                    return band == 1 || warmOnly ? cell[0] : Biomes.MEADOW; // v16: near Dry stays plains, no meadow
                 }
                 ResourceKey<Biome> variant = c.variant ? cell[band + 4] : null;
                 ResourceKey<Biome> result = variant != null ? variant : cell[band];
@@ -273,7 +319,7 @@ public final class ElevationBiomes {
             }
             case MeowskiBiomeBuilder.SWAMPS -> {
                 if (!mountain && !SWAMP_LAND.contains(key) && !MIX_LAND.contains(key)) return null;
-                if (realMountain && y >= PEAK_MIN + shift) return peak(c);
+                if (realMountain && y >= PEAK_MIN + shift && c.smooth >= PEAK_MIN + shift - PEAK_BASE) return peak(c);
                 // above the snow line + a margin it is snow even where flat: a high plateau between peaks must not be meadow
                 if (y >= SNOW_MIN + shift + (realMountain ? 0.0 : PLATEAU_SNOW)) return slope(c);
                 // forest fringe: the thin outer edge of every swamp region (depth into it, written into humidity) is
@@ -292,7 +338,7 @@ public final class ElevationBiomes {
             }
             case MeowskiBiomeBuilder.FROZEN -> {
                 if (!mountain && !FROZEN_LAND.contains(key)) return null;
-                if (realMountain && y >= PEAK_MIN + shift) return peak(c);
+                if (realMountain && y >= PEAK_MIN + shift && c.smooth >= PEAK_MIN + shift - PEAK_BASE) return peak(c);
                 if (realMountain && y >= SNOW_MIN + shift) return slope(c);
                 if (steep) return Biomes.SNOWY_SLOPES; // big steep cold mountain sides
                 // rings by depth into the cold: snowy taiga at the edge, snowy plains inside, ice spikes deep inside
@@ -303,7 +349,7 @@ public final class ElevationBiomes {
             }
             case MeowskiBiomeBuilder.TROPICAL -> {
                 if (!mountain && !TROPICAL_LAND.contains(key)) return null;
-                if (realMountain && y >= PEAK_MIN + shift) return peak(c);
+                if (realMountain && y >= PEAK_MIN + shift && c.smooth >= PEAK_MIN + shift - PEAK_BASE) return peak(c);
                 // rings by depth into the region (written into humidity): sparse jungle at the edge, jungle inside,
                 // bamboo jungle patches deep inside
                 double depth = c.humidity - 0.31;
@@ -312,29 +358,36 @@ public final class ElevationBiomes {
                 return Biomes.JUNGLE;
             }
             case MeowskiBiomeBuilder.DRY -> {
-                if (!mountain && !DRY_LAND.contains(key)) return null;
-                // v7 Dry continents: a pizza of 3 big slices (DryContinent.java writes the slice into humidity):
-                //   savanna (savanna plateau / windswept savanna on high ground, stony tops on big summits)
-                //   desert, at any height
-                //   badlands (plateau + canyons), wooded badlands in big patches, eroded badlands in a few small ones
-                if (c.humidity > SLICE_SAVANNA) {
-                    if (realMountain && y >= PEAK_MIN + shift) return Biomes.STONY_PEAKS;
-                    if (yz >= DRY_HIGH) return c.variant ? Biomes.WINDSWEPT_SAVANNA : Biomes.SAVANNA_PLATEAU;
-                    return Biomes.SAVANNA;
+                // v15g: the region kind + the climate pick the family (DryBiomes.slice), the real ground the biome:
+                //   badlands region: badlands everywhere (plateau, buttes, canyon floors, the floor round the buttes);
+                //     wooded badlands on the plateau tops of its less dry side (humidity above ARID_H)
+                //   savanna-desert region, desert side: desert (flat)
+                //   savanna-desert region, savanna side: savanna; savanna plateau on highland (smoothed >= Y115);
+                //     windswept savanna on the mountains (>= Y155) and steep high slopes
+                int side = DryBiomes.slice(quartX, quartZ, sampler);
+                if (side == DryBiomes.BADLANDS) {
+                    if (c.humidity >= DryBiomes.ARID_H && c.surface >= BADLANDS_TOP_Y) return Biomes.WOODED_BADLANDS;
+                    return Biomes.BADLANDS;
                 }
-                if (c.humidity > SLICE_DESERT) return Biomes.DESERT;
-                // badlands = high plateau with a big stepped canyon system (terrain: tools/GenClimate.java).
-                // Mostly plain badlands (smooth terracotta bands); wooded badlands in big patches on the tops; eroded
-                // badlands (spires) only in a few small patches on the tops, never in the canyons (v6.12)
-                if (c.surface < c.smooth - CANYON_FLOOR) return Biomes.BADLANDS;
-                if (c.patch3 > WOODED_BADLANDS_PATCH) return Biomes.WOODED_BADLANDS;
-                if (c.patch3 < -ERODED_BADLANDS_PATCH) return Biomes.ERODED_BADLANDS;
-                return Biomes.BADLANDS;
+                // v16c (user: desert mostly flat, never up mountains): desert only on low ground; raised ground on the
+                // desert side becomes the savanna family below (savanna / plateau / windswept by height)
+                if (side == DryBiomes.DESERT && c.smooth < DESERT_MAX_Y && c.surface < DESERT_MAX_Y + 12) return Biomes.DESERT;
+                if (c.surface >= SAVANNA_WINDSWEPT_Y || (steep && c.smooth >= SAVANNA_PLATEAU_Y)) return Biomes.WINDSWEPT_SAVANNA;
+                if (c.smooth >= SAVANNA_PLATEAU_Y) return Biomes.SAVANNA_PLATEAU;
+                return Biomes.SAVANNA;
             }
             default -> {
                 return null;
             }
         }
+    }
+
+    /** v12b: the group here; Dry comes from DryBiomes (the dry_region noise), not from the climate cell, and a
+     *  climate cell that says Dry outside a Dry region counts as Mix. */
+    private static int group(Column c, int quartX, int quartZ, Climate.Sampler sampler) {
+        if (DryBiomes.slice(quartX, quartZ, sampler) >= 0) return MeowskiBiomeBuilder.DRY;
+        int g = MeowskiBiomeBuilder.group(c.t, c.h);
+        return g == MeowskiBiomeBuilder.DRY ? MeowskiBiomeBuilder.MIX : g;
     }
 
     /** How far the tree / snow / peak lines sit below warm Mix's: lower in the cold, a bit higher in the heat. */

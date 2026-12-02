@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.RandomState;
 
 /**
@@ -33,13 +34,120 @@ public class ClimateDebugCommand {
                         .executes(ctx -> census(ctx, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius")))));
     }
 
+    /**
+     * /finddry [radius]: fast finder for the Dry areas (badlands / desert / savanna). /locate biome runs the whole terrain + biome lookup every
+     * 32 blocks (very slow far out); this only asks the climate (DryBiomes.slice) every
+     * 128 blocks, and prints the nearest badlands / desert / savanna area with a click-to-teleport.
+     */
+    public static void registerFindDry(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("finddry")
+                .requires(source -> source.hasPermission(2))
+                .executes(ctx -> findDry(ctx, 16000))
+                .then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(512, 40000))
+                        .executes(ctx -> findDry(ctx, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius")))));
+        // /findfrozen [radius]: same idea for the Frozen group (climate temperature row 0), land only
+        dispatcher.register(Commands.literal("findfrozen")
+                .requires(source -> source.hasPermission(2))
+                .executes(ctx -> findFrozen(ctx, 16000))
+                .then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(512, 40000))
+                        .executes(ctx -> findFrozen(ctx, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius")))));
+    }
+
+    /** Nearest land spot in the Frozen group: only the climate temperature + estimated ground, every 128 blocks. */
+    private static int findFrozen(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, int radius) {
+        ServerLevel level = ctx.getSource().getLevel();
+        BlockPos c = BlockPos.containing(ctx.getSource().getPosition());
+        Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
+        long best = Long.MAX_VALUE;
+        int[] at = null;
+        int step = 128, land = 0, frozenSea = 0;
+        long start = System.currentTimeMillis();
+        for (int dx = -radius; dx <= radius; dx += step) {
+            for (int dz = -radius; dz <= radius; dz += step) {
+                long d2 = (long) dx * dx + (long) dz * dz;
+                if (d2 > (long) radius * radius) continue;
+                int x = c.getX() + dx, z = c.getZ() + dz;
+                float t = (float) sampler.temperature().compute(new DensityFunction.SinglePointContext(x, 0, z));
+                if (com.kanjpz.meowski.worldgen.biome.MeowskiBiomeBuilder.temperatureIndex(t) != 0) continue;
+                if (com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(
+                        QuartPos.fromBlock(x), QuartPos.fromBlock(z), sampler) < 64) {
+                    frozenSea++;
+                    continue;
+                }
+                land++;
+                if (d2 < best) {
+                    best = d2;
+                    at = new int[]{x, z};
+                }
+            }
+        }
+        long ms = System.currentTimeMillis() - start;
+        int area = land, sea = frozenSea;
+        ctx.getSource().sendSuccess(() -> Component.literal("Frozen search, " + radius + " blocks (" + ms + " ms): "
+                + area + " land samples, " + sea + " frozen sea samples"), false);
+        if (at == null) {
+            ctx.getSource().sendSuccess(() -> Component.literal("  Frozen land: none in range"), false);
+            return 1;
+        }
+        int x = at[0], z = at[1], dist = (int) Math.sqrt(best);
+        Component line = Component.literal("  Frozen land: " + x + " ~ " + z + " (" + dist + " blocks) [click to tp]")
+                .withStyle(st -> st.withColor(net.minecraft.ChatFormatting.AQUA)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent(
+                                net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + x + " 200 " + z)));
+        ctx.getSource().sendSuccess(() -> line, false);
+        return 1;
+    }
+
+    private static int findDry(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, int radius) {
+        ServerLevel level = ctx.getSource().getLevel();
+        BlockPos c = BlockPos.containing(ctx.getSource().getPosition());
+        Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
+        String[] names = {"badlands region", "desert", "savanna"}; // DryBiomes.slice: 0 badlands, 1 desert, 2 savanna
+        long[] best = {Long.MAX_VALUE, Long.MAX_VALUE, Long.MAX_VALUE};
+        int[][] at = new int[3][];
+        int step = 128;
+        long start = System.currentTimeMillis();
+        for (int dx = -radius; dx <= radius; dx += step) {
+            for (int dz = -radius; dz <= radius; dz += step) {
+                long d2 = (long) dx * dx + (long) dz * dz;
+                if (d2 > (long) radius * radius) continue;
+                int x = c.getX() + dx, z = c.getZ() + dz;
+                int s = com.kanjpz.meowski.worldgen.biome.DryBiomes.slice(QuartPos.fromBlock(x), QuartPos.fromBlock(z), sampler);
+                // land only (a Dry climate over the sea is just warm ocean)
+                if (s >= 0 && d2 < best[s] && com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(
+                        QuartPos.fromBlock(x), QuartPos.fromBlock(z), sampler) >= 64) {
+                    best[s] = d2;
+                    at[s] = new int[]{x, z};
+                }
+            }
+        }
+        long ms = System.currentTimeMillis() - start;
+        ctx.getSource().sendSuccess(() -> Component.literal("Dry area search, " + radius + " blocks (" + ms + " ms):"), false);
+        for (int i = 0; i < 3; i++) {
+            if (at[i] == null) {
+                String n = names[i];
+                ctx.getSource().sendSuccess(() -> Component.literal("  " + n + ": none in range"), false);
+                continue;
+            }
+            int x = at[i][0], z = at[i][1], dist = (int) Math.sqrt(best[i]);
+            Component line = Component.literal("  " + names[i] + ": " + x + " ~ " + z + " (" + dist + " blocks) [click to tp]")
+                    .withStyle(st -> st.withColor(net.minecraft.ChatFormatting.GREEN)
+                            .withClickEvent(new net.minecraft.network.chat.ClickEvent(
+                                    net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + x + " 200 " + z)));
+            ctx.getSource().sendSuccess(() -> line, false);
+        }
+        return 1;
+    }
+
+    private static boolean treeLogged;
+
     /** Biomes that should exist in every big enough area; listed even when missing. */
     private static final String[] WATCH = {
             "plains", "forest", "flower_forest", "birch_forest", "old_growth_birch_forest", "dark_forest", "taiga",
             "meowskis:pine_forest", "old_growth_pine_taiga", "old_growth_spruce_taiga", "meadow", "cherry_grove",
             "windswept_hills", "windswept_forest", "grove", "snowy_slopes", "jagged_peaks", "frozen_peaks",
             "snowy_plains", "snowy_taiga", "swamp", "mangrove_swamp", "jungle", "sparse_jungle", "bamboo_jungle",
-            "savanna", "savanna_plateau", "desert", "badlands", "eroded_badlands", "beach", "river"};
+            "savanna", "savanna_plateau", "desert", "badlands", "eroded_badlands", "beach", "river", "meowskis:lake"};
 
     /**
      * Samples the surface biome on a grid (every 64 blocks) in a square around the player, at the estimated ground
@@ -131,15 +239,17 @@ public class ClimateDebugCommand {
                 continentalness, erosion, temperature, humidity, weirdness, depth);
 
         ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
-        // Dry continent: is this spot on one, which slice, how far in / out of the coast
-        double dryX = com.kanjpz.meowski.worldgen.density.DryContinentMap.active("dry_x", pos.getX(), pos.getZ(), -9);
-        int slice = com.kanjpz.meowski.worldgen.biome.DryBiomes.slice(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getZ()));
-        String dry = dryX <= -9 ? "dry continent: NOT ACTIVE (bug)" : String.format(java.util.Locale.ROOT,
-                "dry continent: %s | %s ~%d blocks | land=%.3f warm=%.2f",
-                slice < 0 ? "no" : "YES, " + new String[]{"badlands", "desert", "savanna"}[slice] + " slice",
-                dryX >= 0 ? "inland" : "past the coast", Math.round(Math.abs(dryX) * 2000),
-                com.kanjpz.meowski.worldgen.density.DryContinentMap.active("land", pos.getX(), pos.getZ(), 0),
-                com.kanjpz.meowski.worldgen.density.DryContinentMap.active("warm", pos.getX(), pos.getZ(), 0));
+        // Dry region (v13): the hot + dry core of the climate; area from the dry_split noise (DryBiomes)
+        int slice = com.kanjpz.meowski.worldgen.biome.DryBiomes.slice(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getZ()), sampler);
+        double dryX = com.kanjpz.meowski.worldgen.biome.DryBiomes.dryX(pos.getX(), pos.getZ(), sampler);
+        String dry = String.format(java.util.Locale.ROOT, "dry region: %s | dry_x=%.3f (> 0 = Dry; 0.1 = ~740 blocks)",
+                slice < 0 ? "no" : "YES, " + new String[]{"badlands region", "savanna-desert region, desert side", "savanna-desert region, savanna side"}[slice], dryX);
+        if (!treeLogged) {
+            treeLogged = true;
+            String tree = sampler.temperature().toString();
+            org.slf4j.LoggerFactory.getLogger("meowski-climate").info("temperature function tree: {}",
+                    tree.length() > 6000 ? tree.substring(0, 6000) + "..." : tree);
+        }
         ctx.getSource().sendSuccess(() -> Component.literal(dry), false);
         org.slf4j.LoggerFactory.getLogger("meowski-climate").info(dry);
         // also dump to the log so it's easy to copy/paste later without chat truncation

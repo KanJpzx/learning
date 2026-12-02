@@ -142,6 +142,9 @@ public class ModPlacedFeatures {
     public static final ResourceKey<PlacedFeature> SWAMP_COARSE_DIRT_KEY = registerKey("swamp_coarse_dirt");
     public static final ResourceKey<PlacedFeature> SWAMP_ROOTED_DIRT_KEY = registerKey("swamp_rooted_dirt");
     public static final ResourceKey<PlacedFeature> WOODED_BADLANDS_GRASS_KEY = registerKey("wooded_badlands_grass");
+    public static final ResourceKey<PlacedFeature> WOODED_BADLANDS_FERNS_KEY = registerKey("wooded_badlands_ferns");
+    public static final ResourceKey<PlacedFeature> WOODED_BADLANDS_TALL_GRASS_KEY = registerKey("wooded_badlands_tall_grass");
+    public static final ResourceKey<PlacedFeature> WOODED_BADLANDS_TALL_PATCH_KEY = registerKey("wooded_badlands_tall_patch");
     public static final ResourceKey<PlacedFeature> WOODED_BADLANDS_COARSE_DIRT_KEY = registerKey("wooded_badlands_coarse_dirt");
     public static final ResourceKey<PlacedFeature> WOODED_BADLANDS_PODZOL_KEY = registerKey("wooded_badlands_podzol");
     public static final ResourceKey<PlacedFeature> WOODED_BADLANDS_ROOTED_DIRT_KEY = registerKey("wooded_badlands_rooted_dirt");
@@ -600,6 +603,24 @@ public class ModPlacedFeatures {
         // wooded badlands: coarse dirt surface → grass (once per chunk, the feature checks every column)
         register(context, WOODED_BADLANDS_GRASS_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.WOODED_BADLANDS_GRASS_KEY),
                 List.of());
+        // wooded badlands (2026-11-30, user): short grass + small ferns, and a few tall grass / large fern clumps
+        // (own copies of the forest ones, so the biome has its own feature order)
+        register(context, WOODED_BADLANDS_FERNS_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.DENSE_FOREST_GRASS_KEY),
+                List.of(CountPlacement.of(UniformInt.of(3, 5)),
+                        InSquarePlacement.spread(),
+                        PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
+                        BiomeFilter.biome()));
+        register(context, WOODED_BADLANDS_TALL_GRASS_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.TALL_GRASS_CLUMP_KEY),
+                List.of(CountPlacement.of(UniformInt.of(0, 2)),
+                        InSquarePlacement.spread(),
+                        PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
+                        BiomeFilter.biome()));
+        // big tall grass / large fern fields: about one every 2 chunks
+        register(context, WOODED_BADLANDS_TALL_PATCH_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.TALL_GRASS_PATCH_KEY),
+                List.of(RarityFilter.onAverageOnceEvery(2),
+                        InSquarePlacement.spread(),
+                        PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
+                        BiomeFilter.biome()));
         // wooded badlands: podzol patches under the trees (3-4 per chunk, on the grass)
         register(context, WOODED_BADLANDS_PODZOL_KEY, configuredFeatures.getOrThrow(ModConfiguredFeatures.PODZOL_PATCH_KEY),
                 List.of(CountPlacement.of(UniformInt.of(3, 4)),

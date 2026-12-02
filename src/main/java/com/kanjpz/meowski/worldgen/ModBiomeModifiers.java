@@ -53,14 +53,14 @@ public class ModBiomeModifiers {
     private static final int DARK_FOREST_GRASS_COLOR = 0x6A9A3C;
     private static final int DARK_FOREST_FOLIAGE_COLOR = 0x5E9A35;
     /** Mushroom fields: purplish grass and leaves. */
-    private static final int MUSHROOM_GRASS_COLOR = 0x9A84B4;
+    private static final int MUSHROOM_GRASS_COLOR = 0x8E7E81; // 2026-11-30: x grass texture (gray ~199) = mycelium top #6F6265
     /** Windswept hills / forest: warm, meadow-like grass and leaves (vanilla's are cold grey-green). */
     private static final int WINDSWEPT_GRASS_COLOR = 0x80B463;
     private static final int WINDSWEPT_FOLIAGE_COLOR = 0x62A843;
     /** Pine forest: warmer, greener grass / leaves than the taiga's cold blue-green. */
     private static final int PINE_FOREST_GRASS_COLOR = 0x7DAE5A;
     private static final int PINE_FOREST_FOLIAGE_COLOR = 0x64A244;
-    private static final int MUSHROOM_FOLIAGE_COLOR = 0x8B6DA6;
+    private static final int MUSHROOM_FOLIAGE_COLOR = 0xC4AEB3; // 2026-11-30: x leaves texture (gray ~144) = mycelium #6F6265
     private static final int DARK_FOREST_WATER_COLOR = 0x3F76E4;     // vanilla default
     private static final int DARK_FOREST_WATER_FOG_COLOR = 0x050533; // vanilla default
 
@@ -171,6 +171,7 @@ public class ModBiomeModifiers {
     public static final ResourceKey<BiomeModifier> WOODED_BADLANDS_SURFACE_KEY = registerKey("wooded_badlands_surface");
     public static final ResourceKey<BiomeModifier> WOODED_BADLANDS_FLOOR_KEY = registerKey("wooded_badlands_floor");
     public static final ResourceKey<BiomeModifier> WOODED_BADLANDS_TREES_KEY = registerKey("wooded_badlands_trees");
+    public static final ResourceKey<BiomeModifier> WOODED_BADLANDS_VEGETATION_KEY = registerKey("wooded_badlands_vegetation");
     public static final ResourceKey<BiomeModifier> BADLANDS_BOULDERS_KEY = registerKey("badlands_boulders");
     public static final ResourceKey<BiomeModifier> MUSHROOM_FIELDS_COLORS_KEY = registerKey("mushroom_fields_colors");
     public static final ResourceKey<BiomeModifier> MUSHROOM_FIELDS_FLOOR_KEY = registerKey("mushroom_fields_floor");
@@ -991,13 +992,15 @@ public class ModBiomeModifiers {
                 new BiomeModifiers.AddFeaturesBiomeModifier(woodedBadlands,
                         HolderSet.direct(placedFeatures.getOrThrow(ModPlacedFeatures.WOODED_BADLANDS_PINE_KEY)),
                         GenerationStep.Decoration.VEGETAL_DECORATION));
-        context.register(BADLANDS_BOULDERS_KEY,
-                new BiomeModifiers.AddFeaturesBiomeModifier(
-                        biomes.getOrThrow(BiomeTags.IS_BADLANDS),
+        // short grass + ferns, tall grass / large fern clumps (after the trees)
+        context.register(WOODED_BADLANDS_VEGETATION_KEY,
+                new BiomeModifiers.AddFeaturesBiomeModifier(woodedBadlands,
                         HolderSet.direct(
-                                placedFeatures.getOrThrow(ModPlacedFeatures.BADLANDS_BOULDER_KEY),
-                                placedFeatures.getOrThrow(ModPlacedFeatures.BADLANDS_LARGE_BOULDER_KEY)),
-                        GenerationStep.Decoration.LOCAL_MODIFICATIONS));
+                                placedFeatures.getOrThrow(ModPlacedFeatures.WOODED_BADLANDS_FERNS_KEY),
+                                placedFeatures.getOrThrow(ModPlacedFeatures.WOODED_BADLANDS_TALL_GRASS_KEY),
+                                placedFeatures.getOrThrow(ModPlacedFeatures.WOODED_BADLANDS_TALL_PATCH_KEY)),
+                        GenerationStep.Decoration.VEGETAL_DECORATION));
+        // 2026-11-29: the terracotta boulders in badlands were removed (user)
 
         // -----------------------------------------------------
         // DESERT: oasis ponds, smooth sandstone + boulders.
@@ -1140,6 +1143,7 @@ public class ModBiomeModifiers {
                 biomes.getOrThrow(Biomes.OLD_GROWTH_PINE_TAIGA),
                 biomes.getOrThrow(Biomes.OLD_GROWTH_SPRUCE_TAIGA),
                 biomes.getOrThrow(Biomes.TAIGA),
+                biomes.getOrThrow(ModBiomes.LAKE),
                 biomes.getOrThrow(ModBiomes.PINE_FOREST),
                 biomes.getOrThrow(Biomes.SAVANNA),
                 biomes.getOrThrow(Biomes.SAVANNA_PLATEAU),

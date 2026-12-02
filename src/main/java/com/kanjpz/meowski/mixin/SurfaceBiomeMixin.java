@@ -47,8 +47,8 @@ public abstract class SurfaceBiomeMixin {
             if (h != null) picked = h;
         }
         picked = FloodedLand.fix(picked, x, z, sampler, biomes);
-        // last word: the Dry continents decide where savanna / desert / badlands may be (nothing runs after this)
-        return com.kanjpz.meowski.worldgen.biome.DryBiomes.apply(picked, x, z, biomes);
+        // last word: the Dry regions decide where savanna / desert / badlands may be (nothing runs after this)
+        return com.kanjpz.meowski.worldgen.biome.DryBiomes.apply(picked, x, z, sampler, biomes);
     }
 
     @Unique

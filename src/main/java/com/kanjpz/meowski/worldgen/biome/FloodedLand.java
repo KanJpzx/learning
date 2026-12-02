@@ -63,13 +63,37 @@ public final class FloodedLand {
         }
         if (isWaterFriendly(picked)) return picked;
         if (estimatedSurface(quartX, quartZ, sampler) >= SEA_LEVEL - MARGIN) return picked;
+        // small ponds keep their land biome (trees already skip water): only big open water becomes river / sea,
+        // otherwise every little pond in a forest turned into a river patch
+        if (!largeWater(quartX, quartZ, sampler)) return picked;
         // shallow water next to the open sea (a coast sloping into the water, the shallows round an island) is sea,
         // not a river: otherwise every coast got a river strip between the land and the ocean
         if (nearSea(quartX, quartZ, sampler)) {
             Holder<Biome> ocean = biomes.get(oceanFor(sampler, quartX, quartZ));
             if (ocean != null) return ocean;
         }
-        return isFrozen(picked) && frozenRiver != null ? frozenRiver : river;
+        if (isFrozen(picked) && frozenRiver != null) return frozenRiver;
+        // big standalone water on land is a lake, not a river (falls back to river if the lake biome is missing)
+        Holder<Biome> lake = biomes.get(ModBiomes.LAKE);
+        return lake != null ? lake : river;
+    }
+
+    /** How far out (in quarts, 4 blocks each) the size check looks: 6 quarts = 24 blocks. */
+    private static final int LARGE_WATER_RADIUS = 6;
+    /** How many of the 8 probes must also be under water for this to count as a big lake, not a pond. */
+    private static final int LARGE_WATER_HITS = 6;
+
+    /** True when the water here is big: most points ~24 blocks away in 8 directions are also below sea level. */
+    private static boolean largeWater(int quartX, int quartZ, Climate.Sampler sampler) {
+        int r = LARGE_WATER_RADIUS, d = (int) Math.round(r * 0.7071);
+        int[][] dirs = {{r, 0}, {-r, 0}, {0, r}, {0, -r}, {d, d}, {d, -d}, {-d, d}, {-d, -d}};
+        int hits = 0;
+        for (int i = 0; i < dirs.length; i++) {
+            if (estimatedSurface(quartX + dirs[i][0], quartZ + dirs[i][1], sampler) < SEA_LEVEL - MARGIN) hits++;
+            if (hits >= LARGE_WATER_HITS) return true;
+            if (hits + (dirs.length - 1 - i) < LARGE_WATER_HITS) return false; // can't reach the threshold anymore
+        }
+        return false;
     }
 
     /** Real sea floor (well below sea level) within ~128 blocks in any of 8 directions. */

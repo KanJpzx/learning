@@ -14,11 +14,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Thick moss: slows you down (speedFactor in ModBlocks), counts as dirt so grass, flowers,
- * ferns, saplings and berry bushes can be planted on it (via the minecraft:dirt tag in
- * ModBlockTagProvider), and spreads with bonemeal like vanilla moss.
- */
 public class ThickMossBlock extends Block implements BonemealableBlock {
     public static final MapCodec<ThickMossBlock> CODEC =
             simpleCodec(ThickMossBlock::new);
@@ -34,8 +29,6 @@ public class ThickMossBlock extends Block implements BonemealableBlock {
         return CODEC;
     }
 
-    // ---------------- bonemeal ----------------
-
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return level.getBlockState(pos.above()).isAir();
@@ -45,11 +38,7 @@ public class ThickMossBlock extends Block implements BonemealableBlock {
     public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
         return true;
     }
-
-    /**
-     * Like vanilla moss: turns nearby stone/dirt/grass into thick moss (more likely closer in),
-     * then sprinkles thick moss carpet, short grass and ferns on top.
-     */
+    
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         BlockState moss = ModBlocks.THICK_MOSS.get().defaultBlockState();

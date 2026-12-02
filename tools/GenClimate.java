@@ -31,24 +31,36 @@ import java.util.*;
  * </ul>
  */
 public class GenClimate {
-    static final String T = "tectonic:__constants/noise/temperature", H = "tectonic:__constants/noise/vegetation";
+    /** v16d (2026-11-30): the game's climate rebuilt from plain vanilla parts, exactly the tree /climate logs
+     *  (ShiftedNoise xz 0.067 of minecraft:temperature / vegetation, x 2.2 = run/config/tectonic.json's
+     *  temperature / vegetation scale + multiplier). Reading tectonic:__constants/noise/* (a tectonic:config_noise)
+     *  from inside our wrappers did NOT work: every terrain mask on dry_x (edge cap, desert squash, savanna cap) was
+     *  dead, so Mix mountains (Y230-275, forest + snowy slopes) stood right at Dry edges with dry_x -0.01..-0.03.
+     *  If tectonic.json's climate scale / multiplier ever change, change CLIMATE_SCALE / CLIMATE_MUL too. */
+    static final double CLIMATE_SCALE = 0.067, CLIMATE_MUL = 2.2;
+    static final String T = climateNoise("minecraft:temperature"), H = climateNoise("minecraft:vegetation");
+
+    static String climateNoise(String noise) {
+        return "{\"type\": \"minecraft:mul\", \"argument1\": " + c(CLIMATE_MUL) + ", \"argument2\": "
+                + "{\"type\": \"minecraft:shifted_noise\", \"noise\": \"" + noise + "\", \"xz_scale\": " + c(CLIMATE_SCALE)
+                + ", \"y_scale\": 0.0, \"shift_x\": \"minecraft:shift_x\", \"shift_y\": 0.0, \"shift_z\": \"minecraft:shift_z\"}}";
+    }
     static final double WET_C = 0.18;
-    /** Makes Dry rarer than Tropical (they share the aridity noise): ~7% of land instead of ~11%, nearest Dry typically
-     *  ~2k away, 90% within ~3.7k (scratch Sim7, -Dds). */
-    static final double DRY_SHIFT = 0.06;
     /** Badlands plateau / canyons fade in over this Dry depth range: a long, gentle rise out of the desert (the desert
      *  ends at 0.21, see ElevationBiomes), so the plateau climbs out of the sand instead of starting at a wall. */
     static final double BADLANDS_FROM = 0.12, BADLANDS_FULL = 0.30;
     /** How strongly the badlands ground is pulled to the plateau level (1 = perfectly flat tops). */
-    static final double MESA_PULL = 0.85;
+    static final double MESA_HILLS = 0.05; // v15e: small bumps only (+-~5 blocks; was 0.25 = rolling hills)
+    static final double MESA_PULL = 1.0; // v11: fully flat tops, Tectonic's mountains never stick out of the badlands
     /** Canyon floor level (offset units: -0.45 = ~Y70, just above sea level, so floors are dry valleys, not lakes). */
-    static final double CANYON_FLOOR = -0.45;
+    static final double CANYON_FLOOR = -0.47; // v15e: ~Y67, just above the sea (water fills anything below Y63)
     /** Side valleys reach this fraction of the way down to the floor. */
-    static final double SIDE_DEPTH = 0.55;
+    static final double SIDE_DEPTH = 0.75; // v12: branches go most of the way down
     /** Desert flattening: inside Dry (from the savanna ring inward, fading out where the badlands plateau takes over)
      *  ground above DESERT_LEVEL (offset; -0.3 = ~Y90) is squashed by DESERT_SQUASH, so Tectonic's own mountains don't
      *  make giant sand mountains. Dunes / low ground below the level are untouched. */
-    static final double DESERT_FROM = 0.03, DESERT_FULL = 0.08, DESERT_LEVEL = -0.3, DESERT_SQUASH = 0.8;
+    // v15d (user: desert too high, not flat): level -0.3 -> -0.36 (~Y82), squash 0.8 -> 0.95: a Y300 mountain ends ~Y93
+    static final double DESERT_FROM = 0.03, DESERT_FULL = 0.08, DESERT_LEVEL = -0.36, DESERT_SQUASH = 0.95;
     /** v6.17 deeper big rivers (Create Aeronautics boats): Tectonic's river channels (ridges_folded near 0) are dug
      *  RIVER_DEEPEN deeper at the centre (offset units, 0.1 = ~13 blocks: bed ~Y51 -> ~Y38), fading out by
      *  RIVER_HALF (the channel edge, about where the water ends), so the banks stay. Only where the ground is already
@@ -67,62 +79,82 @@ public class GenClimate {
      *  crossing between range cores; user wants 800-2000): median ~1.25k, ~74% within 800-2000, ~18% under, ~8% over; cores ~27% of land. */
     static final double RANGE_SIZE = 0.85;
     /** Mountain lift at full strength (offset units, 1 = 128 blocks): low ranges / normal ranges. */
-    static final double LOW_LIFT = 0.75, HIGH_LIFT = 2.1; // v6.18: 1.9 -> 2.1 so tall ranges reach the new cap
+    static final double LOW_LIFT = 0.75, HIGH_LIFT = 2.35; // v6.18: 1.9 -> 2.1; v16 (2026-11-30, user: taller, max ~420): 2.35
     /** Highest terrain offset the lift may reach (v6.18: 2.05 -> 2.15 = ground ~Y403; jagged peak tips go ~15-20 above,
      *  so the highest summits reach ~Y420 (user: mountains up to ~420), still under max_y 448). */
     static final double MAX_OFFSET = 2.15;
     /** v6.15: how much bigger groups and mountain ranges are than the v6.14 layout (region / range noises are sampled
      *  at 1 / SIZE). Rings inside groups and border ranges grow with it, since they're measured in noise units. */
     static final double SIZE = 3.0;
-    /** v7: round a Dry continent (DryContinent "warm" 1 -> 0) temperature and humidity get a floor rising to these:
-     *  the moat is WARM ocean (hot row) and the coasts across it hot Mix. Both floors climb together, so the floor
-     *  only passes "hot" (0.2) where humidity is already above "dry" (-0.1): never a Dry climate off the continents. */
-    static final double WARM_T = 0.21, WARM_H = -0.09;
+    /** v13 (2026-11-29): the game's climate is Tectonic's own (our climate wrappers on minecraft:overworld/temperature
+     *  and vegetation never took effect: /climate's function tree = Tectonic noise x 2.2 + 0 + 0 + 0). The user chose
+     *  to keep it, so Dry simply follows it like every other group: Dry = the hot + dry core of the climate,
+     *  dry_x = min(T - DRY_T, DRY_H - H) > 0 (T / H = Tectonic's climate constants, exactly what the biome code
+     *  reads). The milder hot + dry edge is hot Mix. Hot + dry can't touch Frozen (temperature changes gradually).
+     *  Sim (scratch drysim3/DrySim3, 3 seeds, 120k x 120k): 8.5% of the map, regions ~6.7k across (p10 1.8k,
+     *  p90 12k), nearest Dry from a random spot p50 ~5.3k (p90 11k). dry_x: 0.1 = ~740 blocks. */
+    static final double DRY_T = 0.42, DRY_H = -0.37; // v15h (user: Dry a bit too common): was 0.35 / -0.3 (8.5 % of the map); sim DrySim3: 6.3 %, regions ~6.2k, nearest p50 ~6k
+    /** v15 (user: "let them generate however they want, only shape them"): no forced zones. Inside a Dry region the
+     *  climate picks the side: humidity below ARID_H = the arid side (desert / badlands), above = savanna. Sim
+     *  (drysim3/DrySim5): arid side ~45 % of a region on average, 0-89 % per region (some regions all savanna).
+     *  On the arid side: a badlands area (dry_kind > 0) is the Colorado plateau all over (buttes at its edges,
+     *  plateau, canyons); a desert area is flat. Must match DryBiomes.ARID_H. */
+    static final double ARID_H = -0.5;
+    /** v15g (user: badlands is its own thing, savanna + desert belong together): the very slow dry_kind noise (-13)
+     *  makes a whole Dry region a BADLANDS region (> 0: plateau + canyons all over, wooded badlands on its less dry
+     *  side) or a SAVANNA-DESERT region (savanna side + flat desert). Must match DryBiomes (KIND_EDGE too). */
+    static final double KIND_EDGE = 0.015; // v15f: sharp (0.12 on the slow -13 noise = 1-2k of flat "desert" round every badlands)
+    /** Savanna keeps Tectonic's terrain, only its mountains are capped: above SAV_CAP_LEVEL (offset 0.55 = ~Y197)
+     *  squashed by SAV_CAP_SQUASH, so they top out ~Y200-240 (user: savanna mountains max ~Y180-260). */
+    static final double SAV_CAP_LEVEL = 0.0, SAV_CAP_SQUASH = 0.85; // v15h (user: savanna plateau became mountains): was 0.55 (~Y197) / 0.7; now ~Y127, a Y300 mountain ends ~Y153
+    /** v15e: the cap in the strip just outside a Dry region (offset 0.2 = ~Y153). */
+    static final double EDGE_LEVEL = 0.2, EDGE_SQUASH = 0.9;
     static Path dir;
 
     public static void main(String[] a) throws Exception {
         Path root = Path.of(a[0]);
         Path noise = root.resolve("worldgen/noise");
-        // aridity (Dry / Tropical regions) and wetland (Swamps): a weak second octave makes the region outlines a bit
-        // irregular (natural, not round blobs) without making lots of small satellite areas (half strength since v6.11)
-        Files.writeString(noise.resolve("aridity.json"), "{\n  \"firstOctave\": -12,\n  \"amplitudes\": [1.0, 0.3]\n}\n");
+        // wetland: only used by wet_x (no inland ranges in the wet regions); aridity / dry_region are gone (v13)
+        Files.deleteIfExists(noise.resolve("aridity.json"));
+        Files.deleteIfExists(noise.resolve("dry_region.json"));
         Files.writeString(noise.resolve("wetland.json"), "{\n  \"firstOctave\": -12,\n  \"amplitudes\": [1.0, 0.1]\n}\n");
-        // v7 Dry continents (meowskis:dry_continent, Java): coast / moat / cut wobble + the per-seed layout salt
-        Files.writeString(noise.resolve("dry_continent.json"), "{\n  \"firstOctave\": -7,\n  \"amplitudes\": [1.0, 0.5]\n}\n");
+        // Dry biome split noise (the v7 / v8 continent noises are gone)
+        Files.deleteIfExists(noise.resolve("dry_continent.json"));
+        Files.deleteIfExists(noise.resolve("dry_land.json"));
+        Files.deleteIfExists(noise.resolve("dry_hills.json"));
+        // v12: areas up to ~1200 blocks (was -8: ~300-600); the region noise is Dry's own now
+        // v15: no zone noises any more (the climate + the ground decide)
+        for (String old : new String[]{"dry_split", "dry_wobble", "dry_bias", "savanna_mtn", "savanna_ridge"})
+            Files.deleteIfExists(noise.resolve(old + ".json"));
+        Files.writeString(noise.resolve("buttes.json"), "{\n  \"firstOctave\": -7,\n  \"amplitudes\": [1.0, 0.5]\n}\n");
+        Files.writeString(noise.resolve("mesa_hills.json"), "{\n  \"firstOctave\": -8,\n  \"amplitudes\": [1.0, 0.5, 0.25]\n}\n");
+        Files.writeString(noise.resolve("dry_kind.json"), "{\n  \"firstOctave\": -13,\n  \"amplitudes\": [1.0]\n}\n");
         Files.writeString(noise.resolve("ranges.json"), "{\n  \"firstOctave\": -11,\n  \"amplitudes\": [1.0]\n}\n");
         Files.writeString(noise.resolve("range_mask.json"), "{\n  \"firstOctave\": -12,\n  \"amplitudes\": [1.0]\n}\n");
         Files.writeString(noise.resolve("ranges_frozen.json"), "{\n  \"firstOctave\": -11,\n  \"amplitudes\": [1.0]\n}\n");
         Files.writeString(noise.resolve("range_height.json"), "{\n  \"firstOctave\": -11,\n  \"amplitudes\": [1.0]\n}\n");
         Files.writeString(noise.resolve("range_pass.json"), "{\n  \"firstOctave\": -9,\n  \"amplitudes\": [1.0]\n}\n");
-        for (String[] n : new String[][]{{"canyon_main", "-10", "[1.0, 0.45]"}, {"canyon_side", "-9", "[1.0, 0.3]"},
+        // v12: denser, narrower canyons (main -9: every ~250-400 blocks, ~100 rim to rim; side -8: ~30 wide branches)
+        for (String[] n : new String[][]{{"canyon_main", "-9", "[1.0, 0.45]"}, {"canyon_side", "-8", "[1.0, 0.3]"},
                 {"canyon_width", "-10", "[1.0]"}, {"canyon_depth", "-10", "[1.0]"}, {"mesa_height", "-10", "[1.0]"}}) {
             Files.writeString(noise.resolve(n[0] + ".json"), "{\n  \"firstOctave\": " + n[1] + ",\n  \"amplitudes\": " + n[2] + "\n}\n");
         }
 
         // ---- climate -----------------------------------------------------------------------------------------
         dir = clean(root.resolve("worldgen/density_function/climate"));
-        String A = big("meowskis:aridity"), W = big("meowskis:wetland");
-        def("base", add(max(c(0.12), add(c(0.4), mul(-0.4, T))), mul(3, max(c(0), add(c(-0.1), mul(-1, T))))));
-        // v7: Dry exists ONLY on its own continents (DryContinent.java): > 0 inside, ~blocks inland / 2000
-        def("dry_x", dry("dry_x"));
-        def("dry_humidity", dry("humidity")); // the pizza slice: savanna / desert / badlands humidity
-        def("warm", dry("warm"));             // 1 round a Dry continent: the sea and coasts across it stay warm
-        def("tropical_x", sub(mul(-1, A), ref("base")));
+        String W = big("meowskis:wetland");
+        // v13: Dry = the hot + dry core of the game's (Tectonic's) climate; DryBiomes.dryX computes the same in Java
+        def("dry_x", min(sub(T, c(DRY_T)), sub(c(DRY_H), H)));
+        // v15: the arid side of a Dry region (desert / badlands), 1 = arid .. 0 = savanna, soft over +-0.05 humidity
+        def("arid", ramp(H, ARID_H + 0.05, ARID_H - 0.05));
+        // v15g: 1 = a badlands region, 0 = a savanna-desert region (sharp)
+        def("badlands_kind", ramp(noise("meowskis:dry_kind"), 0.0, KIND_EDGE));
+        // wet_x: only for the inland ranges (none in wet lowland); unchanged from before
         def("wet_x", min(
                 add(add(add(W, mul(0.4, T)), mul(-0.4, max(c(0), add(T, c(-0.1))))),
                         add(c(-WET_C), mul(-3, max(c(0), add(c(-0.15), mul(-1, T)))))),
                 add(mul(-1, ref("dry_x")), c(-0.15))));
-        String dx = ref("dry_x"), tx = ref("tropical_x"), wx = ref("wet_x");
-        def("temperature", inside(dx, add(c(0.21), mul(1.5, dx)), max(add(c(-1.0), mul(WARM_T + 1.0, ref("warm"))),
-                inside(tx, add(c(0.21), mul(1.5, tx)),
-                        inside(wx, clamp(T, -0.04, 0.19),
-                                // hot is only capped where it would be Dry (arid / dry humidity); hot + medium /
-                                // damp / wet stays hot = the hot Mix cells, so warm land isn't one giant warm cell
-                                range(H, -0.1, 10, T, min(T, c(0.19))))))));
-        def("humidity", inside(dx, ref("dry_humidity"), max(add(c(-1.0), mul(WARM_H + 1.0, ref("warm"))),
-                inside(tx, add(c(0.31), tx),
-                        inside(wx, add(c(0.21), mul(0.6, wx)),
-                                range(T, -0.05, 10, min(H, c(0.19)), H))))));
+        String dx = ref("dry_x"), wx = ref("wet_x");
 
         // ---- mountain ranges ----------------------------------------------------------------------------------
         // v6.16: the border ranges along Dry / Tropical / Frozen edges were removed (meant to separate Dry from Mix,
@@ -133,7 +165,9 @@ public class GenClimate {
         // Frozen (Scandinavian look): ranges are always switched on there, plus a second set of ridges
         String frozen = ramp(T, -0.45, -0.55);
         def("ranges", mul(edge(range("meowskis:ranges"), RIDGE_W, RIDGE_W),
-                mul(ramp(wx, 0.0, -0.08), ramp(dx, -0.35, -0.5)))); // never in Swamps; v7.1: none within ~700-1000 of a Dry coast (moat)
+                // never in Swamps or Dry (v11: a range ends well before a Dry edge, so Dry never sits on a range's slope)
+                // v15c: ranges end ~1-2k before a Dry region (a range slope used to reach into it: savanna / badlands on mountains)
+                mul(ramp(wx, 0.0, -0.08), ramp(dx, -0.12, -0.25))));
         def("ranges_frozen", mul(edge(range("meowskis:ranges_frozen"), RIDGE_W, RIDGE_W), frozen));
         def("mountain", max(q("meowskis:border/ranges"), q("meowskis:border/ranges_frozen")));
 
@@ -144,9 +178,10 @@ public class GenClimate {
         //   passes: along a range it dips to ~55% now and then (walkable passes between peak groups)
         //   land:   0 in the sea, so ranges don't stand up out of the ocean
         def("lift", mul(mul(mul(
-                        spline(q("meowskis:border/mountain"), new double[][]{{0, 0, 0}, {0.35, 0.15, 0.85}, {0.7, 0.6, 1.4}, {1, 1, 1.0}}),
+                        // v16e (user: peaks consistently tall): the core reaches full height sooner (was 0.6 at 0.7)
+                        spline(q("meowskis:border/mountain"), new double[][]{{0, 0, 0}, {0.35, 0.18, 1.0}, {0.62, 0.75, 1.6}, {0.85, 1, 0.3}, {1, 1, 0}}),
                         spline(range("meowskis:range_height"), new double[][]{{-0.3, LOW_LIFT}, {0.0, HIGH_LIFT}})),
-                        spline(range("meowskis:range_pass"), new double[][]{{-0.35, 0.55}, {0.15, 1.0}})),
+                        spline(range("meowskis:range_pass"), new double[][]{{-0.35, 0.72}, {0.15, 1.0}})), // v16e: passes dip to 72% (was 55%)
                 ramp("tectonic:noise/raw_continents", -0.16, 0.0)));
 
         // ---- badlands canyons (v6.12, "Grand Canyon"): in the Dry core the ground is pulled up to a high plateau
@@ -156,22 +191,57 @@ public class GenClimate {
         //   main: zero line of canyon_main (-10, ~1-2.5k between canyons), ~150-300 rim to rim, ~40 wide floor
         //   side: canyon_side (-9), ~80-120 wide, only in some areas (canyon_depth)
         // "canyons" = 0 on the plateau .. 1 on the floor; the terrain is blended between plateau and floor.
-        // v7: by pizza slice (soft across the cuts), not by depth into the region
-        def("badlands_mask", mul(dry("badlands"), ramp("tectonic:noise/raw_continents", -0.16, 0.0)));
-        // desert flattening: savanna edge -> desert, fading out as the badlands plateau rises (that has its own shape)
-        def("desert_mask", mul(dry("desert"), ramp("tectonic:noise/raw_continents", -0.16, 0.0)));
-        def("mesa_top", spline(noise("meowskis:mesa_height"), new double[][]{
-                {-0.5, 0.08}, {-0.25, 0.08}, {-0.05, 0.16}, {0.12, 0.16}, {0.3, 0.24}, {0.5, 0.24}, {0.65, 0.30}}));
+        // by Dry area (dry_split, soft across the cuts), not by depth into the region
+        // v11: the plateau starts just inside the Dry edge; savanna / desert flattening already a bit before it, so the
+        // edge of a Dry region is never a mountain
+        // v15d: flattening is full already at the region edge (was half there: desert on half-flattened hills)
+        String onDry = ramp(ref("dry_x"), 0.0, 0.06), onDryFlat = ramp(ref("dry_x"), -0.04, 0.0);
+        String landOk = ramp("tectonic:noise/raw_continents", -0.16, 0.0);
+        // v15 (climate + ground decide, nothing forced):
+        //   arid side (humidity below ARID_H): flat desert on low ground; where Tectonic's own ground is raised, the
+        //     Colorado badlands plateau (the plateau / butte step is in badlands(), it needs the raw ground = marker)
+        //   savanna side: Tectonic's terrain, only its mountains capped (~Y200-240)
+        String arid = ref("arid");
+        // v15c: the badlands plateau = a whole badlands area (arid side AND dry_kind > 0), on land. edge = 0 at its
+        // border (towards a desert area, the savanna side or the region's edge) .. 1 inside; raw = 1.6 edge - 0.4 +
+        // 0.45 buttes, steep step at 0.5: a strip of scattered buttes at the border, then the full plateau.
+        // v15f: all three switches sharp (they were 1-2k / ~450 / ~300 blocks wide: badlands shrank to the middle
+        // where all three were full, the rest became flat desert). Now plateau almost to the edge, butte strip ~50-150.
+        // v15g: a badlands region is plateau on BOTH sides (no humidity switch any more)
+        String edge = min(ref("badlands_kind"),
+                ramp(ref("dry_x"), 0.0, 0.012));
+        String raw = add(add(mul(1.6, edge), c(-0.4)), mul(0.45, noise("meowskis:buttes")));
+        def("badlands_mask", mul(spline(raw, new double[][]{{0.42, 0}, {0.58, 1}}), landOk));
+        // desert flattening on the whole arid side (the low desert, and the floor round the buttes / under the plateau)
+        // v15d: full strength already where the desert begins (humidity -0.5; the soft "arid" ramp was only half there)
+        // v15e: no land mask (flattening only lowers, so it is safe at the coast; with the mask, coastal mountains
+        // stayed tall and became "badlands mountains")
+        // v15g: + the whole badlands region (its floor round the buttes; the plateau is pulled up after this)
+        def("desert_mask", mul(onDryFlat, max(ramp(H, ARID_H + 0.06, ARID_H), ref("badlands_kind"))));
+        // savanna side: mountain cap
+        def("savanna_mask", mul(mul(onDryFlat, sub(c(1), arid)), sub(c(1), ref("badlands_kind"))));
+        // v15e: Mix bends down to Dry: in a ~1.1k strip outside every Dry region the ground is capped, from no cap
+        // (dry_x -0.15) to ~Y153 at the edge, so Dry never sits against a wall of Mix mountains
+        def("edge_mask", ramp(ref("dry_x"), -0.15, -0.02));
+        // v11: taller mesa (Y~160-195; canyon floors stay at ~Y70, above the sea, so canyons are ~90-125 deep and dry)
+        // v14b: + rolling hills on the tops (mesa_hills -8, +-~15-20 blocks), so the plateau is tall hilly ground, not a sheet
+        def("mesa_top", add(spline(noise("meowskis:mesa_height"), new double[][]{
+                // v15e (user: plateau at a fixed height, canyons ~70 deep): a few broad levels ~Y129-142
+                {-0.5, 0.02}, {-0.25, 0.02}, {-0.05, 0.06}, {0.12, 0.06}, {0.3, 0.1}, {0.5, 0.1}, {0.65, 0.12}}),
+                mul(MESA_HILLS, noise("meowskis:mesa_hills"))));
         String mainN = mul(noise("meowskis:canyon_main"),
                 spline(noise("meowskis:canyon_width"), new double[][]{{-0.4, 0.75}, {0.4, 1.3}}));
-        String main = stepped(mainN, 0.12, 0.025);
-        String side = mul(mul(c(SIDE_DEPTH), canyon(noise("meowskis:canyon_side"), 0.06, 0.012)),
-                ramp(noise("meowskis:canyon_depth"), -0.15, 0.15));
+        // v12: main canyons ~100 rim to rim (half 0.09 on the -9 noise), ~25 wide floor
+        String main = stepped(mainN, 0.09, 0.02);
+        // v12 branches: side canyons only near a main canyon, shallower the further out (tree-like branching)
+        String near = spline(abs(mainN), new double[][]{{0.12, 1}, {0.45, 0}});
+        String side = mul(mul(c(SIDE_DEPTH), canyon(noise("meowskis:canyon_side"), 0.05, 0.01)), near);
         def("canyons", max(main, side));
 
         Path mod = root.resolve("lithostitched/worldgen_modifier");
-        Files.writeString(mod.resolve("climate_temperature.json"), wrap("minecraft:overworld/temperature", "meowskis:climate/temperature"));
-        Files.writeString(mod.resolve("climate_vegetation.json"), wrap("minecraft:overworld/vegetation", "meowskis:climate/humidity"));
+        // v13: the climate wrappers never took effect and the climate stays Tectonic's: remove them
+        Files.deleteIfExists(mod.resolve("climate_temperature.json"));
+        Files.deleteIfExists(mod.resolve("climate_vegetation.json"));
         // offset' = max(offset, softcap(offset + lift)): never lowers natural terrain; the soft cap bends the top over
         // to MAX_OFFSET (~Y403 before jagged peaks), so tall ranges don't hit the build limit or get cut flat
         String marker = "{\"type\": \"lithostitched:wrapped_marker\"}";
@@ -179,20 +249,16 @@ public class GenClimate {
         String capped = "{\"type\": \"minecraft:spline\", \"spline\": {\"coordinate\": " + lifted + ", \"points\": ["
                 + "{\"location\": -2.0, \"derivative\": 1, \"value\": -2.0}, "
                 + "{\"location\": " + c(MAX_OFFSET - 0.5) + ", \"derivative\": 1, \"value\": " + c(MAX_OFFSET - 0.5) + "}, "
-                + "{\"location\": " + c(MAX_OFFSET + 0.3) + ", \"derivative\": 0, \"value\": " + c(MAX_OFFSET) + "}]}}";
+                + "{\"location\": " + c(MAX_OFFSET + 0.6) + ", \"derivative\": 0, \"value\": " + c(MAX_OFFSET) + "}]}}"; // v16: +0.3 -> +0.6, gentler bend so the higher lift rounds over instead of going flat
         Files.writeString(mod.resolve("mountain_lift.json"), "{\n  \"type\": \"lithostitched:wrap_density_function\",\n"
                 + "  \"target_function\": \"tectonic:terrain_spline/offset/final\",\n  \"wrapper_function\": "
                 + "{\"type\": \"minecraft:flat_cache\", \"argument\": {\"type\": \"minecraft:cache_2d\", \"argument\": "
-                + river(badlands(desert(max(marker, capped)), marker), marker)
+                + river(beach(badlands(desert(flatten(flatten(max(marker, capped), "meowskis:border/edge_mask", EDGE_LEVEL, EDGE_SQUASH),
+                        "meowskis:border/savanna_mask", SAV_CAP_LEVEL, SAV_CAP_SQUASH)))), marker)
                 + "}}\n}\n");
-        // v7: the Dry continents shape the land itself: solid land inside, a warm-sea moat all round.
-        // v7.1: this is the ONLY wrapper on raw_continents; the mountain push (+0.3 x border/mountain, was a separate
-        // continents_shape.json) goes in first, so the moat is applied last and nothing can fill it back in.
-        Files.writeString(mod.resolve("dry_continent_land.json"), "{\n  \"type\": \"lithostitched:wrap_density_function\",\n"
-                + "  \"target_function\": \"tectonic:noise/raw_continents\",\n  \"wrapper_function\": "
-                + "{\"type\": \"minecraft:flat_cache\", \"argument\": {\"type\": \"minecraft:cache_2d\", \"argument\": "
-                + "{\"type\": \"meowskis:dry_continent\", \"mode\": \"land\", \"input\": " + add(marker, mul(0.3, "meowskis:border/mountain")) + ", \"noise\": \"meowskis:dry_continent\"}"
-                + "}}\n}\n");
+        // v9: continents_noise.json (the Mix continents) is hand-written again and not touched here; the v7 / v8 Dry
+        // land wrapper is gone
+        Files.deleteIfExists(mod.resolve("dry_continent_land.json"));
         System.out.println("climate + border functions written");
     }
 
@@ -208,10 +274,6 @@ public class GenClimate {
                 "{\"type\": \"minecraft:flat_cache\", \"argument\": {\"type\": \"minecraft:cache_2d\", \"argument\": " + fn + "}}\n");
     }
 
-    /** A Dry continent value (see DryContinent.java modes). */
-    static String dry(String mode) {
-        return "{\"type\": \"meowskis:dry_continent\", \"mode\": \"" + mode + "\", \"noise\": \"meowskis:dry_continent\"}";
-    }
     static String ref(String name) { return q("meowskis:climate/" + name); }
     static String q(String s) { return s.startsWith("{") || s.startsWith("\"") || isNum(s) ? s : "\"" + s + "\""; }
     static boolean isNum(String s) { try { Double.parseDouble(s); return true; } catch (Exception e) { return false; } }
@@ -250,10 +312,18 @@ public class GenClimate {
     }
     /** Badlands on top of the (lifted) terrain: top = base pulled toward the plateau, then blended down to the canyon
      *  floor by the canyon shape; all scaled by the badlands mask (and Tectonic's blend). */
-    static String badlands(String base, String marker) {
+    static String badlands(String base) {
+        // v15c: badlands_mask is the plateau itself (whole badlands areas, buttes at their edges; see main())
         String k = mul("meowskis:border/badlands_mask", "tectonic:blend_alpha");
-        String top = add(base, mul(k, mul(MESA_PULL, sub("meowskis:border/mesa_top", marker))));
+        // pulled from the ground as it is now (v10: after the Dry land lift; the raw offset there is the sea floor)
+        String top = add(base, mul(k, mul(MESA_PULL, sub("meowskis:border/mesa_top", base))));
         return add(top, mul(mul(k, "meowskis:border/canyons"), sub(c(CANYON_FLOOR), top)));
+    }
+    static String abs(String x) { return "{\"type\": \"minecraft:abs\", \"argument\": " + q(x) + "}"; }
+    /** Everything above level squashed inside a mask (offset - k x squash x max(0, offset - level)). */
+    static String flatten(String base, String mask, double level, double squash) {
+        String k = mul(mask, "tectonic:blend_alpha");
+        return sub(base, mul(mul(k, c(squash)), max(c(0), sub(base, c(level)))));
     }
     /** Desert: everything above DESERT_LEVEL squashed (offset - k x squash x max(0, offset - level)). */
     /** Big rivers: dig the channel centre down (see RIVER_DEEPEN). */
@@ -262,6 +332,28 @@ public class GenClimate {
         String k = mul(mul(mul(mul(channel, ramp(marker, RIVER_HIGH, RIVER_LOW)), ramp("tectonic:noise/raw_continents", RIVER_SEA_FROM, RIVER_SEA)), "tectonic:blend_alpha"),
                 sub(c(1), "meowskis:border/badlands_mask")); // v7: no river trenches through the badlands plateau
         return sub(base, mul(c(RIVER_DEEPEN), k));
+    }
+    /** v17 (2026-12-02, user: "beaches slope down smoothly into the ocean, like D-day"): Tectonic's coast drops from
+     *  land to a Y~45 shelf inside a thin continentalness band (-0.195 .. -0.155), so shores are steps / walls. Clamp the
+     *  offset between two smooth ramps on raw_continents (offset -0.5 = sea level, 128 blocks per 1.0):
+     *  CEILING: land near the sea can't be higher than a gentle beach ramp (Y61 under water, waterline at C -0.17,
+     *    Y67 / Y71 / Y80 / Y95 further in), released (no cap) by C 0.2 so inland mountains are untouched.
+     *  FLOOR: the sea bed can't drop faster than a gentle shelf (Y59 at C -0.19 down to Y36 at -0.33), released past
+     *    -0.38 (deep ocean) and inland past -0.10 (so low land behind the beach, river mouths and swamps keep their
+     *    own height). Both fade with blend_alpha (old chunks). Only one copy of base (it is a huge tree). */
+    static String beach(String base) {
+        String C = "tectonic:noise/raw_continents";
+        String loose = mul(c(10), sub(c(1), "tectonic:blend_alpha"));
+        String ceil = spline(C, new double[][]{
+                {-0.46, 4}, {-0.42, -0.52}, {-0.19, -0.52},
+                {-0.17, -0.497, 0.7}, {-0.14, -0.48, 0.7}, {-0.11, -0.455, 0.95},
+                {-0.06, -0.40, 1.5}, {0.0, -0.28, 3.0}, {0.1, 0.2, 6.0}, {0.2, 4}});
+        // v17b (2026-12-02, user: flatter, reaching further out to sea): shallows stay Y61-58 longer, shelf reaches
+        // Y38 at C -0.43 (was Y36 at -0.33), released past -0.48
+        String floor = spline(C, new double[][]{
+                {-0.48, -3}, {-0.43, -0.695, 0.9}, {-0.38, -0.648, 0.85}, {-0.33, -0.609, 0.8},
+                {-0.28, -0.570, 0.75}, {-0.23, -0.539, 0.6}, {-0.19, -0.522, 0.4}, {-0.15, -0.505, 0.3}, {-0.10, -3}});
+        return max(sub(floor, loose), min(base, add(ceil, loose)));
     }
     static String desert(String base) {
         String k = mul("meowskis:border/desert_mask", "tectonic:blend_alpha");

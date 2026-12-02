@@ -10,7 +10,8 @@
     "OverworldBiomeBuilderMixin",
     "SurfaceBiomeMixin",
     "LocateCommandMixin",
-    "NoiseChunkMixin"
+    "NoiseChunkMixin",
+    "RandomStateMixin"
   ],
   "injectors": {
     "defaultRequire": 1

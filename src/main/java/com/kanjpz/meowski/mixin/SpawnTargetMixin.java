@@ -47,33 +47,80 @@ public abstract class SpawnTargetMixin {
             point(Climate.Parameter.span(-1.0F, -0.16F)),
             point(Climate.Parameter.span(0.16F, 1.0F)));
 
+    /** v15b (user: Dry must never be more than 10k away): the spawn must have Dry land within this many blocks. Dry
+     *  follows Tectonic's huge climate areas (and part of each lies on the sea), so without this the nearest Dry
+     *  land was sometimes 15k+ away. */
+    @Unique
+    private static final int MEOWSKIS$DRY_REACH = 9000;
+    /** Dry land is sampled once, on this grid, out to MEOWSKIS$DRY_SCAN from 0,0. */
+    @Unique
+    private static final int MEOWSKIS$DRY_STEP = 256, MEOWSKIS$DRY_SCAN = 22000;
+    /** Spawn candidates are searched out to here when a Dry-land rule is on. */
+    @Unique
+    private static final int MEOWSKIS$DRY_SEARCH = 12288;
+
     @Inject(method = "findSpawnPosition", at = @At("HEAD"), cancellable = true)
     private void meowskis$spawnOnContinent(CallbackInfoReturnable<BlockPos> cir) {
         Climate.Sampler self = (Climate.Sampler) (Object) this;
         if (self.spawnTarget().isEmpty()) return; // not the overworld
-        for (int r = 0; r <= MEOWSKIS$SEARCH; r += MEOWSKIS$STEP) {
+        // Dry land near 0,0, as {x, z} lists: badlands regions, desert, and any Dry land
+        List<int[]> badlands = new java.util.ArrayList<>(), desert = new java.util.ArrayList<>(), anyDry = new java.util.ArrayList<>();
+        for (int x = -MEOWSKIS$DRY_SCAN; x <= MEOWSKIS$DRY_SCAN; x += MEOWSKIS$DRY_STEP) {
+            for (int z = -MEOWSKIS$DRY_SCAN; z <= MEOWSKIS$DRY_SCAN; z += MEOWSKIS$DRY_STEP) {
+                if ((long) x * x + (long) z * z > (long) MEOWSKIS$DRY_SCAN * MEOWSKIS$DRY_SCAN) continue;
+                int side = com.kanjpz.meowski.worldgen.biome.DryBiomes.slice(QuartPos.fromBlock(x), QuartPos.fromBlock(z), self);
+                if (side < 0 || meowskis$ground(self, x, z) < MEOWSKIS$SPAWN_MIN) continue;
+                anyDry.add(new int[]{x, z});
+                if (side == com.kanjpz.meowski.worldgen.biome.DryBiomes.BADLANDS) badlands.add(new int[]{x, z});
+                if (side == com.kanjpz.meowski.worldgen.biome.DryBiomes.DESERT) desert.add(new int[]{x, z});
+            }
+        }
+        // best first: a badlands region AND a desert both within reach, then either, then any Dry land, then the old rule
+        List<List<List<int[]>>> tries = List.of(List.of(badlands, desert), List.of(badlands), List.of(desert), List.of(anyDry));
+        for (List<List<int[]>> need : tries) {
+            if (need.stream().anyMatch(List::isEmpty)) continue;
+            BlockPos p = meowskis$search(self, need, MEOWSKIS$DRY_SEARCH);
+            if (p != null) {
+                cir.setReturnValue(p);
+                return;
+            }
+        }
+        BlockPos p = meowskis$search(self, null, MEOWSKIS$SEARCH);
+        cir.setReturnValue(p != null ? p : Climate.findSpawnPosition(MEOWSKIS$INLAND, self));
+    }
+
+    /** Closest good continent spot to 0,0 (rings outward); with need != null it also needs land of every listed kind
+     *  within reach. */
+    @Unique
+    private static BlockPos meowskis$search(Climate.Sampler sampler, List<List<int[]>> need, int search) {
+        for (int r = 0; r <= search; r += MEOWSKIS$STEP) {
             int points = Math.max(1, (int) Math.round(2 * Math.PI * r / MEOWSKIS$STEP));
             for (int i = 0; i < points; i++) {
                 double a = 2 * Math.PI * i / points;
                 int x = (int) Math.round(r * Math.cos(a)), z = (int) Math.round(r * Math.sin(a));
-                if (meowskis$onContinent(self, x, z)) {
-                    cir.setReturnValue(new BlockPos(x, 0, z));
-                    return;
-                }
+                if (!meowskis$onContinent(sampler, x, z)) continue;
+                if (need == null || need.stream().allMatch(l -> meowskis$near(l, x, z))) return new BlockPos(x, 0, z);
             }
         }
-        cir.setReturnValue(Climate.findSpawnPosition(MEOWSKIS$INLAND, self));
+        return null;
+    }
+
+    @Unique
+    private static boolean meowskis$near(List<int[]> dry, int x, int z) {
+        long reach2 = (long) MEOWSKIS$DRY_REACH * MEOWSKIS$DRY_REACH;
+        for (int[] d : dry) {
+            long dx = d[0] - x, dz = d[1] - z;
+            if (dx * dx + dz * dz <= reach2) return true;
+        }
+        return false;
     }
 
     @Unique
     private static boolean meowskis$onContinent(Climate.Sampler sampler, int x, int z) {
         double here = meowskis$ground(sampler, x, z);
         if (here < MEOWSKIS$SPAWN_MIN || here > MEOWSKIS$MAX_SPAWN) return false;
-        // never on a Dry continent (v7): spawn in the normal world, the deserts are a trip away
-        net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext at =
-                new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, 0, z);
-        if (com.kanjpz.meowski.worldgen.biome.MeowskiBiomeBuilder.groupAt((float) sampler.temperature().compute(at),
-                (float) sampler.humidity().compute(at)) == com.kanjpz.meowski.worldgen.biome.MeowskiBiomeBuilder.DRY) return false;
+        // never in a Dry region: spawn in the normal world, the deserts are a trip away
+        if (com.kanjpz.meowski.worldgen.biome.DryBiomes.slice(QuartPos.fromBlock(x), QuartPos.fromBlock(z), sampler) >= 0) return false;
         int wet = 0;
         for (int radius = 256; radius <= 512; radius += 256) {
             int d = (int) Math.round(radius * 0.7071);
