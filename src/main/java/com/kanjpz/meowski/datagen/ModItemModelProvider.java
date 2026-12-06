@@ -24,7 +24,6 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-        basicItem(ModItems.BLUE_BERRIES.get());
         basicItem(ModBlocks.WILLOW_DOOR.get().asItem());
         withExistingParent(
                 ModBlocks.WILLOW_TRAPDOOR.getId().getPath(),
@@ -71,6 +70,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                 ResourceLocation.parse("block/template_orientable_trapdoor_bottom"))
                 .texture("texture", ResourceLocation.fromNamespaceAndPath(meowski.MOD_ID, "block/pine_trapdoor"));
         saplingItem(ModBlocks.PINE_SAPLING);
+        saplingItem(ModBlocks.AUTUMN_OAK_SAPLING);
         basicItem(ModItems.PINE_SIGN.get());
         basicItem(ModItems.PINE_HANGING_SIGN.get());
         basicItem(ModItems.PINE_BOAT.get());

@@ -96,7 +96,9 @@ public class ModItemTagProvider extends ItemTagsProvider {
         this.tag(ItemTags.WOODEN_PRESSURE_PLATES).add(ModBlocks.PINE_PRESSURE_PLATE.get().asItem());
         this.tag(ItemTags.WOODEN_BUTTONS).add(ModBlocks.PINE_BUTTON.get().asItem());
         this.tag(ItemTags.SAPLINGS).add(ModBlocks.PINE_SAPLING.get().asItem());
+        this.tag(ItemTags.SAPLINGS).add(ModBlocks.AUTUMN_OAK_SAPLING.get().asItem());
         this.tag(ItemTags.LEAVES).add(ModBlocks.PINE_LEAVES.get().asItem());
         this.tag(ItemTags.LEAVES).add(ModBlocks.AUTUMN_OAK_LEAVES.get().asItem());
+        this.tag(ItemTags.LEAVES).add(ModBlocks.WILLOW_LEAVES.get().asItem());
     }
 }

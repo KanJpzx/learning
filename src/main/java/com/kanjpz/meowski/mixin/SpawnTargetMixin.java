@@ -47,11 +47,18 @@ public abstract class SpawnTargetMixin {
             point(Climate.Parameter.span(-1.0F, -0.16F)),
             point(Climate.Parameter.span(0.16F, 1.0F)));
 
-    /** v15b (user: Dry must never be more than 10k away): the spawn must have Dry land within this many blocks. Dry
+    /** v15b (user: Dry must never be more than 10k away; 9k -> 10k on 2026-12-05 for all three groups): the spawn must have Dry land within this many blocks. Dry
      *  follows Tectonic's huge climate areas (and part of each lies on the sea), so without this the nearest Dry
      *  land was sometimes 15k+ away. */
     @Unique
-    private static final int MEOWSKIS$DRY_REACH = 9000;
+    private static final int MEOWSKIS$DRY_REACH = 10000;
+    /** 2026-12-05 (user: nearest Frozen was 20k away; keep Frozen, Tropical and Dry within 10k): Frozen and Tropical land
+     *  must be within reach too. Those regions are big, so a coarser grid is enough (and the ground check is costly). */
+    @Unique
+    private static final int MEOWSKIS$GROUP_STEP = 512;
+    /** Continentalness from which the biome builder places inland (non-coast) biomes. */
+    @Unique
+    private static final double MEOWSKIS$INLAND_C = -0.11;
     /** Dry land is sampled once, on this grid, out to MEOWSKIS$DRY_SCAN from 0,0. */
     @Unique
     private static final int MEOWSKIS$DRY_STEP = 256, MEOWSKIS$DRY_SCAN = 22000;
@@ -75,12 +82,35 @@ public abstract class SpawnTargetMixin {
                 if (side == com.kanjpz.meowski.worldgen.biome.DryBiomes.DESERT) desert.add(new int[]{x, z});
             }
         }
-        // best first: a badlands region AND a desert both within reach, then either, then any Dry land, then the old rule
-        List<List<List<int[]>>> tries = List.of(List.of(badlands, desert), List.of(badlands), List.of(desert), List.of(anyDry));
+        // Frozen and Tropical land near 0,0 (climate first: it is cheap; the ground only for those spots)
+        List<int[]> frozen = new java.util.ArrayList<>(), tropical = new java.util.ArrayList<>();
+        for (int x = -MEOWSKIS$DRY_SCAN; x <= MEOWSKIS$DRY_SCAN; x += MEOWSKIS$GROUP_STEP) {
+            for (int z = -MEOWSKIS$DRY_SCAN; z <= MEOWSKIS$DRY_SCAN; z += MEOWSKIS$GROUP_STEP) {
+                if ((long) x * x + (long) z * z > (long) MEOWSKIS$DRY_SCAN * MEOWSKIS$DRY_SCAN) continue;
+                net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext at =
+                        new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x, 0, z);
+                int group = com.kanjpz.meowski.worldgen.biome.MeowskiBiomeBuilder.groupAt(
+                        (float) self.temperature().compute(at), (float) self.humidity().compute(at));
+                boolean frozenHere = group == com.kanjpz.meowski.worldgen.biome.MeowskiBiomeBuilder.FROZEN;
+                if (!frozenHere && group != com.kanjpz.meowski.worldgen.biome.MeowskiBiomeBuilder.TROPICAL) continue;
+                // land check by continentalness (inland > -0.11, as in MeowskiBiomeBuilder): far cheaper than the
+                // ground height, which made world creation ~90 s slower with this many spots
+                if (self.continentalness().compute(at) < MEOWSKIS$INLAND_C) continue;
+                (frozenHere ? frozen : tropical).add(new int[]{x, z});
+            }
+        }
+        // best first: everything within reach (badlands AND desert AND Frozen AND Tropical), then any Dry + Frozen +
+        // Tropical, then drop one group at a time, then the old Dry-only rules, then the plain continent rule
+        List<List<List<int[]>>> tries = List.of(
+                List.of(badlands, desert, frozen, tropical), List.of(anyDry, frozen, tropical),
+                List.of(anyDry, frozen), List.of(anyDry, tropical), List.of(frozen, tropical),
+                List.of(badlands, desert), List.of(badlands), List.of(desert), List.of(anyDry));
         for (List<List<int[]>> need : tries) {
             if (need.stream().anyMatch(List::isEmpty)) continue;
             BlockPos p = meowskis$search(self, need, MEOWSKIS$DRY_SEARCH);
             if (p != null) {
+                com.kanjpz.meowski.meowski.LOGGER.info("Meowskis spawn at {} {} (rule {} of {}: {} groups within {} blocks)",
+                        p.getX(), p.getZ(), tries.indexOf(need) + 1, tries.size(), need.size(), MEOWSKIS$DRY_REACH);
                 cir.setReturnValue(p);
                 return;
             }

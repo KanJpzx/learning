@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "meowskis:item/blue_berries"
+    "layer0": "meowskis:block/autumn_oak_sapling"
   }
 }

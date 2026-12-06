@@ -64,24 +64,33 @@ config="${mod_id}.mixins.json"
 # The coremods config file path is not configurable and is always loaded from META-INF/coremods.json
 
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
-[[dependencies.meowski]]
+[[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
 versionRange="[21.1.248,)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.meowski]]
+[[dependencies.${mod_id}]]
+# 1.8.0+ works since 2026-12-05 (mountain_lift rewritten with meowskis:bind; it used to make world creation
+# hang and run out of memory on 1.8.0 / 1.8.1). Tested on a dedicated server: 1.8.0+beta6, 1.8.0, 1.8.1.
 modId="lithostitched"
 type="required"
 versionRange="[1.8.0,)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.meowski]]
+[[dependencies.${mod_id}]]
 modId="tectonic"
 type="required"
 versionRange="[3.0.17,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="streamsreflowing"
+type="required"
+versionRange="[2.17.5,)"
 ordering="AFTER"
 side="BOTH"
 

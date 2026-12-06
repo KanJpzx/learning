@@ -968,7 +968,7 @@ public class ModBiomeModifiers {
 
         // -----------------------------------------------------
         // WOODED BADLANDS: grass instead of the coarse dirt surface, coarse/rooted dirt patches, swamp grass +
-        // leaf colors, pine trees. ALL BADLANDS: terracotta boulders (+ fossils, see structure/desert_fossil.json).
+        // leaf colors, pine trees. ALL BADLANDS: terracotta boulders (2026-12-05: no fossils any more, they floated; desert only).
         // -----------------------------------------------------
         HolderSet<Biome> woodedBadlands = HolderSet.direct(biomes.getOrThrow(Biomes.WOODED_BADLANDS));
         context.register(WOODED_BADLANDS_COLORS_KEY,
@@ -1143,7 +1143,6 @@ public class ModBiomeModifiers {
                 biomes.getOrThrow(Biomes.OLD_GROWTH_PINE_TAIGA),
                 biomes.getOrThrow(Biomes.OLD_GROWTH_SPRUCE_TAIGA),
                 biomes.getOrThrow(Biomes.TAIGA),
-                biomes.getOrThrow(ModBiomes.LAKE),
                 biomes.getOrThrow(ModBiomes.PINE_FOREST),
                 biomes.getOrThrow(Biomes.SAVANNA),
                 biomes.getOrThrow(Biomes.SAVANNA_PLATEAU),

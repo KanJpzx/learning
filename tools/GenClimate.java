@@ -37,7 +37,9 @@ public class GenClimate {
      *  from inside our wrappers did NOT work: every terrain mask on dry_x (edge cap, desert squash, savanna cap) was
      *  dead, so Mix mountains (Y230-275, forest + snowy slopes) stood right at Dry edges with dry_x -0.01..-0.03.
      *  If tectonic.json's climate scale / multiplier ever change, change CLIMATE_SCALE / CLIMATE_MUL too. */
-    static final double CLIMATE_SCALE = 0.067, CLIMATE_MUL = 2.2;
+    // 2026-12-05 (user: Frozen 20k away, keep Frozen / Tropical / Dry within 10k): 0.067 / 2.2 -> 0.09 / 2.6, regions
+    // ~75% of the old size; sim GroupReach (scratch climsim): typical distance Frozen ~1.9k, Tropical ~3.5k, Dry ~5.4k
+    static final double CLIMATE_SCALE = 0.09, CLIMATE_MUL = 2.6;
     static final String T = climateNoise("minecraft:temperature"), H = climateNoise("minecraft:vegetation");
 
     static String climateNoise(String noise) {
@@ -53,6 +55,8 @@ public class GenClimate {
     static final double MESA_HILLS = 0.05; // v15e: small bumps only (+-~5 blocks; was 0.25 = rolling hills)
     static final double MESA_PULL = 1.0; // v11: fully flat tops, Tectonic's mountains never stick out of the badlands
     /** Canyon floor level (offset units: -0.45 = ~Y70, just above sea level, so floors are dry valleys, not lakes). */
+    /** v19b: a river through the badlands is at most this high (offset; -0.55 = ~Y57, 6 blocks of water). */
+    static final double RIVER_BED = -0.55;
     static final double CANYON_FLOOR = -0.47; // v15e: ~Y67, just above the sea (water fills anything below Y63)
     /** Side valleys reach this fraction of the way down to the floor. */
     static final double SIDE_DEPTH = 0.75; // v12: branches go most of the way down
@@ -66,12 +70,20 @@ public class GenClimate {
      *  RIVER_HALF (the channel edge, about where the water ends), so the banks stay. Only where the ground is already
      *  river-valley low (Tectonic offset at or below RIVER_LOW, fading out by RIVER_HIGH), so ridges under mountains
      *  (underground rivers) are not trenched, and only on land. */
+    // 2026-12-05: 0.07 was tried (user: rivers too deep) and REVERTED: Tectonic's underground rivers (water ~Y63, pillars +
+    // roof) follow the same paths; only a ~15-block-deep surface river cuts through them, shallower ones left pillars,
+    // roof bits and flooded tunnels under plains / forests / taiga along every river
     static final double RIVER_DEEPEN = 0.12, RIVER_HALF = 0.1, RIVER_LOW = -0.5, RIVER_HIGH = -0.4;
     /** v6.20: world 82 scan showed big Tectonic rivers (100+ wide, flat bed Y54) NOT deepened. Likely cause: the land
      *  mask needed raw_continents >= 0, but Tectonic land starts at ~-0.155 and big rivers widen out across that coastal
      *  lowland. Now only real sea (< RIVER_SEA) is excluded; the channel covers the whole flat bed (full depth to
      *  ridges 0.05, 0 at RIVER_HALF 0.1 = about the water edge); 0.12 = ~15 blocks (bed Y54 -> ~Y39). */
+    // 2026-12-05: -0.26 was tried (river channels through the shelf for boats) and REVERTED the same day: it dug low
+    // "rivers" along the coast band between beach and ocean
     static final double RIVER_SEA_FROM = -0.2, RIVER_SEA = -0.155;
+    /** v20: river half widths in blocks (water edge is ~2-3 blocks further out: 40-60 wide water, measured) and the bed (offset; -0.6 = ~Y50, 13 blocks of water). */
+    static final double RIVER_MIN_HALF = 20, RIVER_MAX_HALF = 26, RIVER_BED_CENTER = -0.6;
+    static final double RIVER_SHAPE_LOW = -0.42, RIVER_SHAPE_HIGH = -0.3;
     /** Inland ranges: ridge half width (in noise units). v6.16b: no on/off mask any more, ranges everywhere
      *  except Swamps / Dry (user: 800-2000 between ranges; the mask made 3k+ empty areas). */
     static final double RIDGE_W = 0.22;
@@ -93,7 +105,7 @@ public class GenClimate {
      *  reads). The milder hot + dry edge is hot Mix. Hot + dry can't touch Frozen (temperature changes gradually).
      *  Sim (scratch drysim3/DrySim3, 3 seeds, 120k x 120k): 8.5% of the map, regions ~6.7k across (p10 1.8k,
      *  p90 12k), nearest Dry from a random spot p50 ~5.3k (p90 11k). dry_x: 0.1 = ~740 blocks. */
-    static final double DRY_T = 0.42, DRY_H = -0.37; // v15h (user: Dry a bit too common): was 0.35 / -0.3 (8.5 % of the map); sim DrySim3: 6.3 %, regions ~6.2k, nearest p50 ~6k
+    static final double DRY_T = 0.35, DRY_H = -0.30; // 2026-12-05: back to 0.35 / -0.30 (user: Dry too rare, must be within 10k). Before: v15h (user: Dry a bit too common): was 0.35 / -0.3 (8.5 % of the map); sim DrySim3: 6.3 %, regions ~6.2k, nearest p50 ~6k
     /** v15 (user: "let them generate however they want, only shape them"): no forced zones. Inside a Dry region the
      *  climate picks the side: humidity below ARID_H = the arid side (desert / badlands), above = savanna. Sim
      *  (drysim3/DrySim5): arid side ~45 % of a region on average, 0-89 % per region (some regions all savanna).
@@ -136,7 +148,13 @@ public class GenClimate {
         Files.writeString(noise.resolve("range_pass.json"), "{\n  \"firstOctave\": -9,\n  \"amplitudes\": [1.0]\n}\n");
         // v12: denser, narrower canyons (main -9: every ~250-400 blocks, ~100 rim to rim; side -8: ~30 wide branches)
         for (String[] n : new String[][]{{"canyon_main", "-9", "[1.0, 0.45]"}, {"canyon_side", "-8", "[1.0, 0.3]"},
-                {"canyon_width", "-10", "[1.0]"}, {"canyon_depth", "-10", "[1.0]"}, {"mesa_height", "-10", "[1.0]"}}) {
+                {"canyon_width", "-9", "[1.0, 0.5]"} /* v19c: -10 -> -9, width changes every few hundred blocks */, {"canyon_depth", "-10", "[1.0]"}, {"mesa_height", "-10", "[1.0]"},
+                // v19b badlands: small gullies off the side canyons, open basins (Monument-Valley floors with buttes)
+                {"canyon_gully", "-7", "[1.0, 0.3]"}, {"canyon_basin", "-9", "[1.0, 0.4]"},
+                // v19c: raised hilly zones on the plateau, where wooded badlands grows (ElevationBiomes WOODED_BADLANDS_Y)
+                {"wooded_hills", "-9", "[1.0, 0.3]"},
+                // v20: river width (40-60 blocks), changes slowly along a river
+                {"river_width", "-9", "[1.0]"}}) {
             Files.writeString(noise.resolve(n[0] + ".json"), "{\n  \"firstOctave\": " + n[1] + ",\n  \"amplitudes\": " + n[2] + "\n}\n");
         }
 
@@ -208,10 +226,14 @@ public class GenClimate {
         // v15f: all three switches sharp (they were 1-2k / ~450 / ~300 blocks wide: badlands shrank to the middle
         // where all three were full, the rest became flat desert). Now plateau almost to the edge, butte strip ~50-150.
         // v15g: a badlands region is plateau on BOTH sides (no humidity switch any more)
-        String edge = min(ref("badlands_kind"),
-                ramp(ref("dry_x"), 0.0, 0.012));
-        String raw = add(add(mul(1.6, edge), c(-0.4)), mul(0.45, noise("meowskis:buttes")));
-        def("badlands_mask", mul(spline(raw, new double[][]{{0.42, 0}, {0.58, 1}}), landOk));
+        // v19b (2026-12-05, user: finding badlands is like hitting a wall): the edge ramps are wide again (dry_x 0.06 =
+        // ~440 blocks, dry_kind 0.05) and the mask is a staircase (three terraces with scattered buttes), so the ground
+        // climbs to the plateau in steps over a few hundred blocks instead of one cliff
+        String edge = min(ramp(noise("meowskis:dry_kind"), 0.0, 0.05),
+                ramp(ref("dry_x"), 0.0, 0.06));
+        String raw = add(add(mul(1.3, edge), c(-0.25)), mul(0.3, noise("meowskis:buttes")));
+        def("badlands_mask", mul(spline(raw, new double[][]{{0.12, 0}, {0.24, 0.3}, {0.36, 0.34},
+                {0.5, 0.62}, {0.62, 0.66}, {0.78, 1}}), landOk));
         // desert flattening on the whole arid side (the low desert, and the floor round the buttes / under the plateau)
         // v15d: full strength already where the desert begins (humidity -0.5; the soft "arid" ramp was only half there)
         // v15e: no land mask (flattening only lowers, so it is safe at the coast; with the mask, coastal mountains
@@ -228,15 +250,37 @@ public class GenClimate {
         def("mesa_top", add(spline(noise("meowskis:mesa_height"), new double[][]{
                 // v15e (user: plateau at a fixed height, canyons ~70 deep): a few broad levels ~Y129-142
                 {-0.5, 0.02}, {-0.25, 0.02}, {-0.05, 0.06}, {0.12, 0.06}, {0.3, 0.1}, {0.5, 0.1}, {0.65, 0.12}}),
-                mul(MESA_HILLS, noise("meowskis:mesa_hills"))));
-        String mainN = mul(noise("meowskis:canyon_main"),
-                spline(noise("meowskis:canyon_width"), new double[][]{{-0.4, 0.75}, {0.4, 1.3}}));
+                add(mul(MESA_HILLS, noise("meowskis:mesa_hills")),
+                        // v19c (user: wooded badlands everywhere on a flat top): in some areas (~1/4) the plateau rises
+                        // into rolling hills, ~+20 blocks +-13; wooded badlands grows only up there
+                        mul(spline(noise("meowskis:wooded_hills"), new double[][]{{0.2, 0}, {0.42, 1}}),
+                                add(c(0.16), mul(0.1, noise("meowskis:mesa_hills")))))));
+        // v19c (user: canyons ~20 wider, width random): the width factor varies much more (x0.5 = twice as wide,
+        // x1.4 = narrower) and changes along a canyon (canyon_width -9)
+        String widthF = spline(noise("meowskis:canyon_width"), new double[][]{{-0.45, 0.5}, {0.0, 0.85}, {0.45, 1.4}});
+        String mainN = mul(noise("meowskis:canyon_main"), widthF);
         // v12: main canyons ~100 rim to rim (half 0.09 on the -9 noise), ~25 wide floor
-        String main = stepped(mainN, 0.09, 0.02);
+        // v19c: floor half 0.02 -> 0.036 (~25 -> ~45 wide floor), rim 0.09 -> 0.11
+        String main = stepped(mainN, 0.11, 0.036);
         // v12 branches: side canyons only near a main canyon, shallower the further out (tree-like branching)
-        String near = spline(abs(mainN), new double[][]{{0.12, 1}, {0.45, 0}});
-        String side = mul(mul(c(SIDE_DEPTH), canyon(noise("meowskis:canyon_side"), 0.05, 0.01)), near);
-        def("canyons", max(main, side));
+        // v19b (user: canyons are just lines, never branching): side canyons reach much further from the main ones
+        // (full depth near, still ~half depth far away), small gullies branch off the side canyons, and open basins
+        // (wide flat floors with stepped rims and buttes left standing in them) give the canyon land some space
+        String near = spline(abs(mainN), new double[][]{{0.15, 1}, {0.6, 0.45}});
+        String sideN = mul(noise("meowskis:canyon_side"), widthF);
+        String side = mul(mul(c(SIDE_DEPTH), canyon(sideN, 0.075, 0.022)), near); // v19c: wider (was 0.06 / 0.012)
+        String gully = mul(mul(c(0.45), canyon(noise("meowskis:canyon_gully"), 0.06, 0.008)),
+                spline(abs(sideN), new double[][]{{0.06, 1}, {0.3, 0}}));
+        String basin = mul(spline(noise("meowskis:canyon_basin"), new double[][]{
+                        {0.22, 0}, {0.28, 0.33}, {0.34, 0.38}, {0.4, 0.72}, {0.44, 0.76}, {0.5, 1}}),
+                spline(noise("meowskis:buttes"), new double[][]{{0.45, 1}, {0.55, 0}})); // buttes stand in the basins
+        def("canyons", max(max(main, side), max(gully, basin)));
+        // v20 (2026-12-05, user: rivers always 40-60 wide, for ships): real distance in blocks to Tectonic's river
+        // line (the ridge noise's zero line; meowskis:line_distance: ring search for the zero line, every 6 blocks near it), and the river's half
+        // width (20-30 blocks, river_width noise). rel = blocks beyond the water edge (negative = in the water).
+        def("river_dist", "{\"type\": \"meowskis:line_distance\", \"argument\": \"tectonic:__constants/noise/ridge\", \"step\": 6}");
+        def("river_rel", sub("meowskis:border/river_dist",
+                spline(noise("meowskis:river_width"), new double[][]{{-0.4, RIVER_MIN_HALF}, {0.4, RIVER_MAX_HALF}})));
 
         Path mod = root.resolve("lithostitched/worldgen_modifier");
         // v13: the climate wrappers never took effect and the climate stays Tectonic's: remove them
@@ -245,7 +289,7 @@ public class GenClimate {
         // offset' = max(offset, softcap(offset + lift)): never lowers natural terrain; the soft cap bends the top over
         // to MAX_OFFSET (~Y403 before jagged peaks), so tall ranges don't hit the build limit or get cut flat
         String marker = "{\"type\": \"lithostitched:wrapped_marker\"}";
-        String lifted = add(marker, mul("meowskis:border/lift", "tectonic:blend_alpha"));
+        String lifted = add(BOUND, mul("meowskis:border/lift", "tectonic:blend_alpha")); // BOUND = the original offset (see below)
         String capped = "{\"type\": \"minecraft:spline\", \"spline\": {\"coordinate\": " + lifted + ", \"points\": ["
                 + "{\"location\": -2.0, \"derivative\": 1, \"value\": -2.0}, "
                 + "{\"location\": " + c(MAX_OFFSET - 0.5) + ", \"derivative\": 1, \"value\": " + c(MAX_OFFSET - 0.5) + "}, "
@@ -253,8 +297,9 @@ public class GenClimate {
         Files.writeString(mod.resolve("mountain_lift.json"), "{\n  \"type\": \"lithostitched:wrap_density_function\",\n"
                 + "  \"target_function\": \"tectonic:terrain_spline/offset/final\",\n  \"wrapper_function\": "
                 + "{\"type\": \"minecraft:flat_cache\", \"argument\": {\"type\": \"minecraft:cache_2d\", \"argument\": "
-                + river(beach(badlands(desert(flatten(flatten(max(marker, capped), "meowskis:border/edge_mask", EDGE_LEVEL, EDGE_SQUASH),
-                        "meowskis:border/savanna_mask", SAV_CAP_LEVEL, SAV_CAP_SQUASH)))), marker)
+                // 2026-12-05: beach() (v17 D-day slope) removed (user: it made oceans shallow for far too long); Tectonic's own coasts
+                + river(badlands(desert(flatten(flatten(bind(marker, m -> max(m, capped)), "meowskis:border/edge_mask", EDGE_LEVEL, EDGE_SQUASH),
+                        "meowskis:border/savanna_mask", SAV_CAP_LEVEL, SAV_CAP_SQUASH))), marker)
                 + "}}\n}\n");
         // v9: continents_noise.json (the Mix continents) is hand-written again and not touched here; the v7 / v8 Dry
         // land wrapper is gone
@@ -287,6 +332,14 @@ public class GenClimate {
     static String min(String x, String y) { return two("min", x, y); }
     static String max(String x, String y) { return two("max", x, y); }
     static String sub(String x, String y) { return add(x, mul(-1, y)); }
+    /** "The value of the nearest enclosing bind" (meowskis:bound, see BindDensityFunctions). */
+    static final String BOUND = "{\"type\": \"meowskis:bound\"}";
+    /** Computes value ONCE, then body(BOUND). Use whenever a step needs its input more than once: plain JSON would
+     *  copy the whole input tree each time, and nested steps multiply the copies (mountain_lift had 65). Never wrap
+     *  anything containing BOUND in a cache marker. */
+    static String bind(String value, java.util.function.Function<String, String> body) {
+        return "{\"type\": \"meowskis:bind\", \"value\": " + q(value) + ", \"body\": " + q(body.apply(BOUND)) + "}";
+    }
     static String clamp(String x, double lo, double hi) {
         return max(c(lo), min(x, c(hi))); // (minecraft:clamp can't take a reference as input)
     }
@@ -316,22 +369,43 @@ public class GenClimate {
         // v15c: badlands_mask is the plateau itself (whole badlands areas, buttes at their edges; see main())
         String k = mul("meowskis:border/badlands_mask", "tectonic:blend_alpha");
         // pulled from the ground as it is now (v10: after the Dry land lift; the raw offset there is the sea floor)
-        String top = add(base, mul(k, mul(MESA_PULL, sub("meowskis:border/mesa_top", base))));
-        return add(top, mul(mul(k, "meowskis:border/canyons"), sub(c(CANYON_FLOOR), top)));
+        // v19b (2026-12-05, user: badlands must always bow to rivers): along Tectonic's rivers (ridges_folded near 0,
+        // the same line the river biome uses) the plateau opens into a wide stepped river canyon down to the floor,
+        // and the channel itself goes down to Tectonic's own river bed (at most RIVER_BED), so a river always flows
+        // v20: in blocks beyond the water edge (river_rel): water 40-60 wide, ~150-block stepped canyon around it
+        String rel = "meowskis:border/river_rel";
+        String valley = spline(rel, new double[][]{{8, 1}, {25, 0.75}, {38, 0.7}, {60, 0.38}, {72, 0.33}, {100, 0}});
+        String core = spline(rel, new double[][]{{-6, 1}, {4, 0}});
+        // result = kc x min(b, RIVER_BED) + (1 - kc) x (plateau with canyons cut in); BOUND is single-level, so b is
+        // only used outside the inner bind (a bind's value is computed before its own push)
+        String kc = mul(k, core);
+        return bind(base, b -> add(mul(kc, min(b, c(RIVER_BED))), mul(sub(c(1), kc),
+                bind(add(b, mul(k, mul(MESA_PULL, sub("meowskis:border/mesa_top", b)))),
+                        top -> add(top, mul(mul(k, max("meowskis:border/canyons", valley)), sub(c(CANYON_FLOOR), top)))))));
     }
     static String abs(String x) { return "{\"type\": \"minecraft:abs\", \"argument\": " + q(x) + "}"; }
     /** Everything above level squashed inside a mask (offset - k x squash x max(0, offset - level)). */
     static String flatten(String base, String mask, double level, double squash) {
         String k = mul(mask, "tectonic:blend_alpha");
-        return sub(base, mul(mul(k, c(squash)), max(c(0), sub(base, c(level)))));
+        return bind(base, b -> sub(b, mul(mul(k, c(squash)), max(c(0), sub(b, c(level))))));
     }
     /** Desert: everything above DESERT_LEVEL squashed (offset - k x squash x max(0, offset - level)). */
     /** Big rivers: dig the channel centre down (see RIVER_DEEPEN). */
     static String river(String base, String marker) {
-        String channel = spline("tectonic:noise/continent/ridges_folded", new double[][]{{0, 1}, {RIVER_HALF * 0.5, 0.9, -6}, {RIVER_HALF, 0}});
-        String k = mul(mul(mul(mul(channel, ramp(marker, RIVER_HIGH, RIVER_LOW)), ramp("tectonic:noise/raw_continents", RIVER_SEA_FROM, RIVER_SEA)), "tectonic:blend_alpha"),
-                sub(c(1), "meowskis:border/badlands_mask")); // v7: no river trenches through the badlands plateau
-        return sub(base, mul(c(RIVER_DEEPEN), k));
+        // v20 (2026-12-05): every lowland river is shaped by its real width: water 40-60 wide (RIVER_MIN/MAX_HALF),
+        // bed ~Y50 in the middle rising to ~Y61 at the water edge (CEILING: carves a too-narrow river wider), and the
+        // banks just outside held at ~Y65 for 40 blocks (FLOOR: fills a too-wide river in). Same mask as before: on land
+        // (fades out towards the sea: river mouths open up), where Tectonic's ground is river-valley low, never on the
+        // badlands plateau (badlands() cuts its own river canyon) and not in old chunks. Needs Tectonic's underground
+        // rivers OFF (TectonicConfigPatcher): they follow the same lines and the old fix (dig 15 deeper) is gone.
+        String rel = "meowskis:border/river_rel";
+        // "valley low": Tectonic's own ground here up to ~Y73 = full, fading out by ~Y88 (a river line under hills /
+        // mountains is left alone). Blended (base + k x (shaped - base)), so partial k never snaps.
+        String k = mul(mul(mul(ramp(marker, RIVER_SHAPE_HIGH, RIVER_SHAPE_LOW), ramp("tectonic:noise/raw_continents", RIVER_SEA_FROM, RIVER_SEA)), "tectonic:blend_alpha"),
+                sub(c(1), "meowskis:border/badlands_mask"));
+        String ceil = spline(rel, new double[][]{{-12, RIVER_BED_CENTER}, {-4, -0.555}, {0, -0.516}, {4, -0.496}, {8, 4}});
+        String floor = spline(rel, new double[][]{{0, -3}, {4, -0.48}, {40, -0.48}, {60, -3}});
+        return bind(base, b -> add(b, mul(k, sub(max(floor, min(b, ceil)), b))));
     }
     /** v17 (2026-12-02, user: "beaches slope down smoothly into the ocean, like D-day"): Tectonic's coast drops from
      *  land to a Y~45 shelf inside a thin continentalness band (-0.195 .. -0.155), so shores are steps / walls. Clamp the
@@ -346,10 +420,16 @@ public class GenClimate {
         String loose = mul(c(10), sub(c(1), "tectonic:blend_alpha"));
         String ceil = spline(C, new double[][]{
                 {-0.46, 4}, {-0.42, -0.52}, {-0.19, -0.52},
-                {-0.17, -0.497, 0.7}, {-0.14, -0.48, 0.7}, {-0.11, -0.455, 0.95},
-                {-0.06, -0.40, 1.5}, {0.0, -0.28, 3.0}, {0.1, 0.2, 6.0}, {0.2, 4}});
+                // 2026-12-05 (user: shelf good, only the beach a bit steeper): land part rises faster from the waterline:
+                // Y67 at C -0.14 (was 66), Y71 at -0.11 (was 69), Y79 at -0.06 (was 76); waterline and inland unchanged
+                {-0.17, -0.497, 0.9}, {-0.14, -0.472, 0.95}, {-0.11, -0.44, 1.15},
+                {-0.06, -0.375, 1.6}, {0.0, -0.28, 3.0}, {0.1, 0.2, 6.0}, {0.2, 4}});
         // v17b (2026-12-02, user: flatter, reaching further out to sea): shallows stay Y61-58 longer, shelf reaches
         // Y38 at C -0.43 (was Y36 at -0.33), released past -0.48
+        // v17b (restored 2026-12-05 after v18 / v18b; user: the long shelf was good)
+        // v19 (2026-12-05) REVERTED the same day: a short shelf + drop-off + a ceiling capping the whole sea down to
+        // C -1.0 (deep floor Y25-31) broke rivers, biomes and flattened continents / mountains. raw_continents is NOT
+        // only low at sea: do not cap the offset below C -0.46 again.
         String floor = spline(C, new double[][]{
                 {-0.48, -3}, {-0.43, -0.695, 0.9}, {-0.38, -0.648, 0.85}, {-0.33, -0.609, 0.8},
                 {-0.28, -0.570, 0.75}, {-0.23, -0.539, 0.6}, {-0.19, -0.522, 0.4}, {-0.15, -0.505, 0.3}, {-0.10, -3}});
@@ -357,7 +437,7 @@ public class GenClimate {
     }
     static String desert(String base) {
         String k = mul("meowskis:border/desert_mask", "tectonic:blend_alpha");
-        return sub(base, mul(mul(k, c(DESERT_SQUASH)), max(c(0), sub(base, c(DESERT_LEVEL)))));
+        return bind(base, b -> sub(b, mul(mul(k, c(DESERT_SQUASH)), max(c(0), sub(b, c(DESERT_LEVEL))))));
     }
     /** Stepped canyon cross-section: plateau (0) -> cliff -> bench -> cliff -> bench -> slope -> flat floor (1). */
     static String stepped(String n, double half, double floor) {

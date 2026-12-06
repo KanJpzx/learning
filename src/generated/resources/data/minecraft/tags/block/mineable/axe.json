@@ -1,5 +1,6 @@
 {
   "values": [
+    "meowskis:fishing_cage",
     "meowskis:willow_log",
     "meowskis:willow_wood",
     "meowskis:stripped_willow_log",
@@ -49,6 +50,7 @@
     "meowskis:pine_button",
     "meowskis:pine_sign",
     "meowskis:pine_wall_sign",
-    "meowskis:pine_hanging_sign"
+    "meowskis:pine_hanging_sign",
+    "meowskis:pine_wall_hanging_sign"
   ]
 }

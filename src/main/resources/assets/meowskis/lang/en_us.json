@@ -1,12 +1,12 @@
 {
-  "item.meowskis.blue_berries": "Blue Berries",
+  "creativetab.meowski.meowski_items": "Meowski",
 
-  "block.meowskis.blue_berry_bush": "Blue Berry Bush",
   "block.meowskis.lily_pads": "Water Lily",
   "block.meowskis.thick_moss": "Thick Moss",
   "block.meowskis.thick_moss_carpet": "Thick Moss Carpet",
   "block.meowskis.cattails": "Cattails",
   "block.meowskis.snowy_plant": "Snowy Plant",
+  "block.meowskis.fishing_cage": "Fishing Cage",
 
   "block.meowskis.willow_log": "Willow Log",
   "block.meowskis.stripped_willow_log": "Stripped Willow Log",
@@ -68,6 +68,8 @@
   "block.meowskis.pine_button": "Pine Button",
   "block.meowskis.pine_leaves": "Pine Leaves",
   "block.meowskis.autumn_oak_leaves": "Autumn Oak Leaves",
+  "block.meowskis.autumn_oak_sapling": "Autumn Oak Sapling",
+  "block.meowskis.potted_autumn_oak_sapling": "Potted Autumn Oak Sapling",
   "block.meowskis.pine_sapling": "Pine Sapling",
   "block.meowskis.potted_pine_sapling": "Potted Pine Sapling",
   "block.meowskis.pine_sign": "Pine Sign",

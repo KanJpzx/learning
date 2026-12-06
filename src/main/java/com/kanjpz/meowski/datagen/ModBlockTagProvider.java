@@ -43,6 +43,9 @@ public class ModBlockTagProvider extends BlockTagsProvider {
         this.tag(BlockTags.PLANKS)
                 .add(ModBlocks.WILLOW_PLANKS.get());
 
+        this.tag(BlockTags.MINEABLE_WITH_AXE)
+                .add(ModBlocks.FISHING_CAGE.get());
+
         this.tag(BlockTags.WOODEN_STAIRS)
                 .add(ModBlocks.WILLOW_STAIRS.get());
 
@@ -139,10 +142,13 @@ public class ModBlockTagProvider extends BlockTagsProvider {
         this.tag(BlockTags.WOODEN_PRESSURE_PLATES).add(ModBlocks.PINE_PRESSURE_PLATE.get());
         this.tag(BlockTags.WOODEN_BUTTONS).add(ModBlocks.PINE_BUTTON.get());
         this.tag(BlockTags.SAPLINGS).add(ModBlocks.PINE_SAPLING.get());
+        this.tag(BlockTags.SAPLINGS).add(ModBlocks.AUTUMN_OAK_SAPLING.get());
+        this.tag(BlockTags.FLOWER_POTS).add(ModBlocks.POTTED_AUTUMN_OAK_SAPLING.get());
         this.tag(BlockTags.LEAVES).add(ModBlocks.PINE_LEAVES.get());
         this.tag(BlockTags.MINEABLE_WITH_HOE).add(ModBlocks.PINE_LEAVES.get());
         this.tag(BlockTags.LEAVES).add(ModBlocks.AUTUMN_OAK_LEAVES.get());
         this.tag(BlockTags.MINEABLE_WITH_HOE).add(ModBlocks.AUTUMN_OAK_LEAVES.get());
+        this.tag(BlockTags.MINEABLE_WITH_HOE).add(ModBlocks.WILLOW_LEAVES.get());
         this.tag(BlockTags.MINEABLE_WITH_AXE).add(
                 ModBlocks.PINE_LOG.get(), ModBlocks.PINE_WOOD.get(),
                 ModBlocks.STRIPPED_PINE_LOG.get(), ModBlocks.STRIPPED_PINE_WOOD.get(),
@@ -151,6 +157,6 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 ModBlocks.PINE_DOOR.get(), ModBlocks.PINE_TRAPDOOR.get(),
                 ModBlocks.PINE_PRESSURE_PLATE.get(), ModBlocks.PINE_BUTTON.get(),
                 ModBlocks.PINE_SIGN.get(), ModBlocks.PINE_WALL_SIGN.get(),
-                ModBlocks.PINE_HANGING_SIGN.get());
+                ModBlocks.PINE_HANGING_SIGN.get(), ModBlocks.PINE_WALL_HANGING_SIGN.get());
     }
 }

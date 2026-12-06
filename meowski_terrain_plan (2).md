@@ -1349,3 +1349,54 @@ What is in it (newest first; details in the v8-v15h sections above):
 - Frozen "rare but big" (user wanted to discuss later). Note: our climate isn't live; any Frozen change works like
   Dry now (on Tectonic's climate + biome code), or we finally wrap tectonic:__constants/noise/temperature.
 - Port to 26.1 after the mod is finished (deps exist per user); keep things in data JSON where possible.
+
+## v18 (2026-12-05): groups within 10k, steeper coast shelf, Lithostitched 1.8.x fix
+- **Lithostitched 1.8.0+ hang fixed:** mountain_lift.json had 65 copies of the wrapped offset (each GenClimate step
+  pasted its input 2-4x). New density types `meowskis:bind` / `meowskis:bound` (worldgen/density/BindDensityFunctions)
+  compute a value once; GenClimate has `bind(value, b -> ...)`. Same math (checked: 20k random points, diff 0).
+  Rule: any GenClimate step that uses its input more than once must bind it.
+- **Climate (Tectonic config + GenClimate + DryBiomes, keep in sync):** scale 0.067 -> 0.09, multiplier 2.2 -> 2.6,
+  Dry back to T >= 0.35 / H <= -0.30. Sim (scratch climsim/GroupReach.java, Tectonic's climate, 3 seeds, 160k):
+  before Frozen p50 3.3k / max 18k, Tropical 4.6k / 24k, Dry 9.5k / 32k; now 1.9k / 16k, 3.5k / 18k, 5.4k / 22k.
+  Regions ~75% of the old size.
+- **Spawn (SpawnTargetMixin):** must have badlands + desert + Frozen land + Tropical land within 10k (was Dry only,
+  9k); falls back one group at a time. Frozen / Tropical scanned every 512 blocks with continentalness >= -0.11 as
+  the land test (the ground height made world creation ~90 s slower). Logs "Meowskis spawn at ... (rule N of 9 ...)".
+  Test seed 12345: rule 1, spawn at -32 639, world ready in 92 s (dedicated server, Lithostitched 1.8.0).
+- **Coast (user: shallows so long that Create Aeronautics boats can't reach rivers):** beach floor shelf about half as
+  long: Y59 at C -0.19, Y54 at -0.24, Y46 at -0.27, Y38 at -0.31, released past -0.35 (was -0.48). River deepening
+  fades out at C -0.26 (was -0.2) so river channels cut through the shelf into deep water. Rivers NOT made shallower
+  (user wants boats to get in). NOT yet checked in game.
+- **v18 coast REVERTED + v18b (2026-12-05):** the half-length shelf made the coast drop at once (Tectonic's step showed),
+  and RIVER_SEA_FROM -0.26 dug low "rivers" along the coast band; both reverted. v18b shelf (user: keep the D-day slope,
+  a bit steeper): Y60 at C -0.19, Y57 -0.23, Y51 -0.28, Y45 -0.33, Y38 -0.37, released past -0.41. RIVER_DEEPEN 0.07,
+  Streams streamDepth 0.3. meowskis:lake removed (big standalone water = river biome). FloodedLand.nearSea now also
+  needs continentalness < -0.19 (river beds counted as sea -> warm ocean in rivers). WARM table only for bands 0-1.
+- **Tectonic index / highland_factor fix (2026-12-05):** terrain_temperature_index.json, terrain_vegetation_index.json
+  (tools/GenIndex.java) and highland_factor.json read `minecraft:overworld/temperature|vegetation` = VANILLA's climate
+  noise, not the game's (Tectonic's `tectonic:__constants/noise/temperature|vegetation`, see v13). So Tectonic's
+  climate-based terrain (jungle pillars + flooded jungle lowland, mountain strength) followed an unrelated noise: user
+  saw jungle pillars + flooded "rivers" in a frozen snowy taiga (water Y63, estimate Y75, W=+-0.5, biome snowy_taiga).
+  All now read the real climate. Mountain strength per climate will look different: re-check mountains.
+- **Coast/river RESTORE (2026-12-05, user: "everything was fine before we changed rivers / oceans / beaches"):**
+  mountain_lift is back to the good jar's math (checked: diff 0), i.e. v17b shelf, RIVER_DEEPEN 0.12, RIVER_SEA_FROM
+  -0.2; Streams streamDepth 0.45; Tectonic underground_rivers on. Lesson: Tectonic's underground rivers (water ~Y63,
+  pillars + roof) follow the same ridge paths as the surface rivers; only ~15-block-deep surface rivers cut through
+  them. Shallower rivers (0.07) left pillars / roof bits / flooded tunnels along every river. Then ONE change: the beach
+  land part a bit steeper (ceiling: Y67 at C -0.14, Y71 at -0.11, Y79 at -0.06). Kept from today: nearSea needs
+  continentalness < -0.19 (ocean in rivers), meowskis:lake removed, WARM only bands 0-1, bind/bound rewrite.
+
+
+## v19 coast (2026-12-05)
+User: oceans never feel deep, shelf too long. CoastWidth sim: v17b shelf reached deep only ~700-2000 blocks out. New beach(): shelf Y60->Y57 to C -0.235 (~150 blocks median), drop-off to Y31 by -0.26 (~240), deep floor capped Y28->Y25, released past -1.0 (mushroom islands). Deep-ocean biome from C -0.25 (was -0.455). Land side unchanged.
+REVERTED same day: broke rivers/biomes, flattened continents and mountains (capping offset at low raw_continents also hits land). Back to v17b + steeper beach.
+Then (user): beach() removed from mountain_lift entirely, Tectonic coasts.
+
+## v19b badlands (2026-12-05)
+Rivers first: along ridges_folded<0.08 the plateau opens to a stepped river canyon (to CANYON_FLOOR, ~300 wide) and the channel (<0.04) goes to min(Tectonic, Y57). Canyons branch: side canyons reach further, new gullies (canyon_gully -7) off side canyons, open basins (canyon_basin -9) with buttes. Edge: terraced mask over ~440 blocks (dry_x 0.06, dry_kind 0.05) instead of a cliff.
+
+## v19c (2026-12-05)
+Canyons wider (main floor half 0.036 ~45 wide, rim 0.11; side 0.075/0.022), width factor 0.5-1.4 on canyon_width -9 (varies along canyons). Wooded badlands only on raised hilly plateau zones (wooded_hills -9 noise, +20+-13 blocks) above Y152.
+
+## v20 rivers (2026-12-05)
+Every lowland Tectonic river shaped by real width: meowskis:line_distance (ring search for the ridge zero line) -> river_rel; bed Y50 centre, edge Y61, banks held Y65 out to 40 blocks (fills too-wide rivers), half width 20-26 (river_width -9). Measured (riverWidths probe, 2 seeds): median 48-52, ~90% within 40-60. Tectonic underground_rivers turned OFF (they caused the pillar bug; RIVER_DEEPEN no longer used). Badlands river canyon uses river_rel too. Streams Reflowing streams unchanged (smaller tributaries).

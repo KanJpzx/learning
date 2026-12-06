@@ -20,7 +20,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
-        berryBushBlock(ModBlocks.BLUE_BERRY_BUSH.get());
         catTailsBlock(ModBlocks.CATTAILS.get());
 
         logBlock(((RotatedPillarBlock) ModBlocks.WILLOW_LOG.get()));
@@ -145,9 +144,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 models()
                         .withExistingParent("willow_leaves",
                                 mcLoc("block/leaves"))
-                        .texture("all",
-                                blockTexture(ModBlocks.WILLOW_LEAVES.get()))
-                        .renderType("cutout_mipped"));
+                        .texture("all", mcLoc("block/mangrove_leaves"))); // vanilla texture: correct in Fast graphics too
 
         simpleBlockWithItem(ModBlocks.WILLOW_SAPLING.get(), models().cross("willow_sapling",
                 blockTexture(ModBlocks.WILLOW_SAPLING.get())).renderType("cutout"));
@@ -170,8 +167,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
         simpleBlockWithItem(ModBlocks.SWAMP_OAK_LEAVES.get(),
                 models().withExistingParent("swamp_oak_leaves", mcLoc("block/leaves"))
-                        .texture("all", blockTexture(ModBlocks.SWAMP_OAK_LEAVES.get()))
-                        .renderType("cutout_mipped"));
+                        .texture("all", mcLoc("block/oak_leaves"))); // vanilla texture: correct in Fast graphics too
         simpleBlock(ModBlocks.SWAMP_OAK_SAPLING.get(),
                 models().cross("swamp_oak_sapling", blockTexture(ModBlocks.SWAMP_OAK_SAPLING.get())).renderType("cutout"));
         pottedPlant(ModBlocks.POTTED_SWAMP_OAK_SAPLING.get(), "potted_swamp_oak_sapling", blockTexture(ModBlocks.SWAMP_OAK_SAPLING.get()));
@@ -188,15 +184,18 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 ModBlocks.PINE_DOOR.get(), ModBlocks.PINE_TRAPDOOR.get(),
                 ModBlocks.PINE_PRESSURE_PLATE.get(), ModBlocks.PINE_BUTTON.get());
 
+        // Leaves models set NO render_type (2026-12-05): vanilla then picks cutout_mipped in Fancy and solid + culled
+        // in Fast graphics, like its own leaves. A forced cutout_mipped showed see-through, unculled leaves in Fast.
         // autumn oak leaves: vanilla oak leaf texture (tinted yellow by the block color in MeowskiClient)
         simpleBlockWithItem(ModBlocks.AUTUMN_OAK_LEAVES.get(),
                 models().withExistingParent("autumn_oak_leaves", mcLoc("block/leaves"))
-                        .texture("all", mcLoc("block/oak_leaves"))
-                        .renderType("cutout_mipped"));
+                        .texture("all", mcLoc("block/oak_leaves")));
+        simpleBlock(ModBlocks.AUTUMN_OAK_SAPLING.get(),
+                models().cross("autumn_oak_sapling", blockTexture(ModBlocks.AUTUMN_OAK_SAPLING.get())).renderType("cutout"));
+        pottedPlant(ModBlocks.POTTED_AUTUMN_OAK_SAPLING.get(), "potted_autumn_oak_sapling", blockTexture(ModBlocks.AUTUMN_OAK_SAPLING.get()));
         simpleBlockWithItem(ModBlocks.PINE_LEAVES.get(),
                 models().withExistingParent("pine_leaves", mcLoc("block/leaves"))
-                        .texture("all", blockTexture(ModBlocks.PINE_LEAVES.get()))
-                        .renderType("cutout_mipped"));
+                        .texture("all", mcLoc("block/spruce_leaves"))); // vanilla texture: correct in Fast graphics too
         simpleBlock(ModBlocks.PINE_SAPLING.get(),
                 models().cross("pine_sapling", blockTexture(ModBlocks.PINE_SAPLING.get())).renderType("cutout"));
         pottedPlant(ModBlocks.POTTED_PINE_SAPLING.get(), "potted_pine_sapling", blockTexture(ModBlocks.PINE_SAPLING.get()));
@@ -228,6 +227,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
                         .texture("wool", blockTexture(ModBlocks.THICK_MOSS.get())));
 
         simpleBlockItem(ModBlocks.THICK_MOSS.get(), cubeAll(ModBlocks.THICK_MOSS.get()));
+
+        // fishing cage: placeholder cube-ish model (side + top textures), cutout so the bars can be see-through
+        simpleBlockWithItem(ModBlocks.FISHING_CAGE.get(),
+                models().cubeBottomTop("fishing_cage",
+                                modLoc("block/fishing_cage_side"),
+                                modLoc("block/fishing_cage_top"),
+                                modLoc("block/fishing_cage_top"))
+                        .renderType("cutout"));
 
         simpleBlockItem(
                 ModBlocks.CATTAILS.get(),
@@ -346,16 +353,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .renderType("cutout"));
     }
 
-    private void berryBushBlock(Block block) {
-        getVariantBuilder(block).forAllStates(state -> {
-            int age = state.getValue(SweetBerryBushBlock.AGE);
-
-            return ConfiguredModel.builder()
-                    .modelFile(models().cross("blue_berry_bush_stage" + age,
-                            modLoc("block/blueberry_bush_stage" + age)).renderType("cutout"))
-                    .build();
-        });
-    }
     private void catTailsBlock(Block block) {
 
         getVariantBuilder(block)

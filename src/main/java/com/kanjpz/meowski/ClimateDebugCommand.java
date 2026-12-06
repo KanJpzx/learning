@@ -27,6 +27,15 @@ public class ClimateDebugCommand {
                 .requires(source -> source.hasPermission(0)) // anyone can run it, singleplayer-friendly
                 .executes(ClimateDebugCommand::run));
         // /biomecensus [radius]: which surface biomes this world makes around you, and how much of each
+        // /landcensus [radius]: how much land vs ocean (vs rivers / lakes) the world makes, by distance rings
+        dispatcher.register(Commands.literal("landcensus")
+                .requires(source -> source.hasPermission(0))
+                .executes(ctx -> { landCensus(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()), 16000,
+                        m -> ctx.getSource().sendSuccess(() -> Component.literal(m), false)); return 1; })
+                .then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1000, 40000))
+                        .executes(ctx -> { landCensus(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()),
+                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius"),
+                                m -> ctx.getSource().sendSuccess(() -> Component.literal(m), false)); return 1; })));
         dispatcher.register(Commands.literal("biomecensus")
                 .requires(source -> source.hasPermission(0))
                 .executes(ctx -> census(ctx, 3000))
@@ -147,12 +156,122 @@ public class ClimateDebugCommand {
             "meowskis:pine_forest", "old_growth_pine_taiga", "old_growth_spruce_taiga", "meadow", "cherry_grove",
             "windswept_hills", "windswept_forest", "grove", "snowy_slopes", "jagged_peaks", "frozen_peaks",
             "snowy_plains", "snowy_taiga", "swamp", "mangrove_swamp", "jungle", "sparse_jungle", "bamboo_jungle",
-            "savanna", "savanna_plateau", "desert", "badlands", "eroded_badlands", "beach", "river", "meowskis:lake"};
+            "savanna", "savanna_plateau", "desert", "badlands", "eroded_badlands", "beach", "river"};
 
     /**
      * Samples the surface biome on a grid (every 64 blocks) in a square around the player, at the estimated ground
      * height, through the real biome source (so all our biome rules apply), and prints the share of each biome.
      */
+    /** Land / ocean / inland-water share on a 128-block grid (estimated ground + the biome there), per distance ring. */
+    public static void landCensus(ServerLevel level, BlockPos center, int radius, java.util.function.Consumer<String> out) {
+        Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
+        var source = level.getChunkSource().getGenerator().getBiomeSource();
+        int[] rings = {2000, 5000, 10000, 20000, 40000};
+        long[][] n = new long[rings.length][4]; // land, ocean, deep ocean, inland water
+        int step = radius > 20000 ? 256 : 128;
+        long start = System.currentTimeMillis();
+        for (int dx = -radius; dx <= radius; dx += step) for (int dz = -radius; dz <= radius; dz += step) {
+            long d2 = (long) dx * dx + (long) dz * dz;
+            if (d2 > (long) radius * radius) continue;
+            int x = center.getX() + dx, z = center.getZ() + dz, qx = QuartPos.fromBlock(x), qz = QuartPos.fromBlock(z);
+            double y = com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(qx, qz, sampler);
+            var biome = source.getNoiseBiome(qx, QuartPos.fromBlock((int) Math.max(63, y)), qz, sampler);
+            int kind;
+            if (biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN)) kind = biome.is(net.minecraft.tags.BiomeTags.IS_DEEP_OCEAN) ? 2 : 1;
+            else kind = y < 63 ? 3 : 0;
+            double d = Math.sqrt(d2);
+            for (int r = 0; r < rings.length; r++) if (d <= rings[r]) { n[r][kind]++; break; }
+        }
+        String head = String.format(java.util.Locale.ROOT, "Land census, %d blocks around %d %d, every %d blocks (%d s):",
+                radius, center.getX(), center.getZ(), step, (System.currentTimeMillis() - start) / 1000);
+        var log = org.slf4j.LoggerFactory.getLogger("meowski-census");
+        out.accept(head); log.info(head);
+        long[] tot = new long[4];
+        int from = 0;
+        for (int r = 0; r < rings.length && from < radius; r++) {
+            long all = n[r][0] + n[r][1] + n[r][2] + n[r][3];
+            for (int k = 0; k < 4; k++) tot[k] += n[r][k];
+            if (all > 0) { String m = ringLine(from + "-" + Math.min(rings[r], radius), n[r], all); out.accept(m); log.info(m); }
+            from = rings[r];
+        }
+        String m = ringLine("ALL", tot, tot[0] + tot[1] + tot[2] + tot[3]);
+        out.accept(m); log.info(m);
+    }
+    /** River water widths: at river-biome points below sea level on land, the shortest water chord through the point
+     *  over 16 directions (= the width across the river), from the estimated ground (4-block steps). */
+    public static void riverWidths(ServerLevel level, BlockPos center, int radius, java.util.function.Consumer<String> out) {
+        Climate.Sampler sampler = level.getChunkSource().randomState().sampler();
+        var source = level.getChunkSource().getGenerator().getBiomeSource();
+        var fl = com.kanjpz.meowski.worldgen.biome.FloodedLand.class;
+        java.util.List<Integer> widths = new java.util.ArrayList<>();
+        long start = System.currentTimeMillis();
+        for (int dx = -radius; dx <= radius; dx += 96) for (int dz = -radius; dz <= radius; dz += 96) {
+            int x = center.getX() + dx, z = center.getZ() + dz;
+            if (water(x, z, sampler) == false) continue;
+            double cont = sampler.continentalness().compute(new DensityFunction.SinglePointContext(x, 0, z));
+            if (cont < -0.12) continue;
+            if (!source.getNoiseBiome(QuartPos.fromBlock(x), 15, QuartPos.fromBlock(z), sampler).is(net.minecraft.tags.BiomeTags.IS_RIVER)) continue;
+            int best = Integer.MAX_VALUE; double bestA = 0;
+            for (int d = 0; d < 16; d++) {
+                double a = Math.PI * d / 16, ux = Math.cos(a), uz = Math.sin(a);
+                int len = 0;
+                for (int sgn = -1; sgn <= 1; sgn += 2)
+                    for (int t = 4; t <= 200; t += 4) {
+                        if (!water((int) Math.round(x + sgn * ux * t), (int) Math.round(z + sgn * uz * t), sampler)) break;
+                        len += 4;
+                    }
+                if (len + 4 < best) { best = len + 4; bestA = a; }
+            }
+            if (best < 400) widths.add(best);
+            if (best < 400 && best < 40 && System.getenv("MEOWSKIS_AUTORIVERS") != null) {
+                double sideMax = 0;
+                for (int d = 0; d < 16; d += 4) { double a = Math.PI * d / 16;
+                    for (int sgn = -1; sgn <= 1; sgn += 2) sideMax = Math.max(sideMax, com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(
+                            QuartPos.fromBlock((int) (x + sgn * Math.cos(a) * 60)), QuartPos.fromBlock((int) (z + sgn * Math.sin(a) * 60)), sampler)); }
+                DensityFunction.SinglePointContext pc = new DensityFunction.SinglePointContext(x, 0, z);
+                org.slf4j.LoggerFactory.getLogger("meowski-census").info(String.format(java.util.Locale.ROOT, "narrow %d at %d %d: C %.3f, highest ground 60 out %.0f | river_dist %.1f rel %.1f ridge %.4f", best, x, z, cont, sideMax, wired(level, "border/river_dist").compute(pc), wired(level, "border/river_rel").compute(pc), wired(level, "tectonic:__constants/noise/ridge").compute(pc)));
+                StringBuilder prof = new StringBuilder("   across:");
+                for (int t = -48; t <= 48; t += 8) { int px = (int) Math.round(x + Math.cos(bestA) * t), pz = (int) Math.round(z + Math.sin(bestA) * t); var c2 = new DensityFunction.SinglePointContext(px, 0, pz);
+                    prof.append(String.format(java.util.Locale.ROOT, " [%d: rel %.0f Y%.0f]", t, wired(level, "border/river_rel").compute(c2), com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(QuartPos.fromBlock(px), QuartPos.fromBlock(pz), sampler))); }
+                org.slf4j.LoggerFactory.getLogger("meowski-census").info(prof.toString());
+                org.slf4j.LoggerFactory.getLogger("meowski-census").info(String.format(java.util.Locale.ROOT, "   offset/final %.3f (Y%.0f) | raw_continents %.3f | badlands_mask %.2f | est Y%.1f", wired(level, "tectonic:terrain_spline/offset/final").compute(pc), 128 * (1 + wired(level, "tectonic:terrain_spline/offset/final").compute(pc)), wired(level, "tectonic:noise/raw_continents").compute(pc), wired(level, "border/badlands_mask").compute(pc), com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(QuartPos.fromBlock(x), QuartPos.fromBlock(z), sampler)));
+            }
+        }
+        java.util.Collections.sort(widths);
+        var log = org.slf4j.LoggerFactory.getLogger("meowski-census");
+        String m;
+        if (widths.isEmpty()) m = "River widths: no river points found";
+        else {
+            int n = widths.size(), under40 = 0, over60 = 0;
+            for (int w : widths) { if (w < 40) under40++; if (w > 60) over60++; }
+            m = String.format(java.util.Locale.ROOT, "River widths (%d points, %d s): p10 %d  p25 %d  median %d  p75 %d  p90 %d | under 40: %.0f%%, over 60: %.0f%%",
+                    n, (System.currentTimeMillis() - start) / 1000, widths.get(n / 10), widths.get(n / 4), widths.get(n / 2),
+                    widths.get(n * 3 / 4), widths.get(n * 9 / 10), 100.0 * under40 / n, 100.0 * over60 / n);
+        }
+        out.accept(m); log.info(m);
+    }
+    private static final java.util.Map<String, DensityFunction> WIRED = new java.util.HashMap<>();
+    private static DensityFunction wired(ServerLevel level, String id) {
+        return WIRED.computeIfAbsent(id, k -> {
+            var rs = level.getChunkSource().randomState();
+            var loc = k.contains(":") ? net.minecraft.resources.ResourceLocation.parse(k) : net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("meowskis", k);
+            return level.registryAccess().registryOrThrow(Registries.DENSITY_FUNCTION).get(loc).mapAll(new DensityFunction.Visitor() {
+                public DensityFunction apply(DensityFunction f) { return f; }
+                public DensityFunction.NoiseHolder visitNoise(DensityFunction.NoiseHolder h) {
+                    return new DensityFunction.NoiseHolder(h.noiseData(), rs.getOrCreateNoise(h.noiseData().unwrapKey().orElseThrow()));
+                }
+            });
+        });
+    }
+    private static boolean water(int x, int z, Climate.Sampler sampler) {
+        return com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(QuartPos.fromBlock(x), QuartPos.fromBlock(z), sampler) < 62.5;
+    }
+
+    private static String ringLine(String name, long[] c, long all) {
+        return String.format(java.util.Locale.ROOT, "  %s: land %.1f%% | ocean %.1f%% (shallow %.1f%%, deep %.1f%%) | rivers/lakes %.1f%%",
+                name, 100.0 * c[0] / all, 100.0 * (c[1] + c[2]) / all, 100.0 * c[1] / all, 100.0 * c[2] / all, 100.0 * c[3] / all);
+    }
+
     private static int census(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, int radius) {
         ServerLevel level = ctx.getSource().getLevel();
         BlockPos center = BlockPos.containing(ctx.getSource().getPosition());

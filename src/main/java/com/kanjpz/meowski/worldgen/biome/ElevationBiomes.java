@@ -91,8 +91,9 @@ public final class ElevationBiomes {
     /** v12 savanna: windswept savanna on the savanna mountains (ground at / above this Y, or steep high slopes),
      *  savanna plateau on the foothills / highlands (smoothed ground above SAVANNA_PLATEAU_Y) and in big patches. */
     private static final double SAVANNA_WINDSWEPT_Y = 140.0, SAVANNA_PLATEAU_Y = 112.0 /* v15h: savanna capped ~Y127-155 now */;
-    /** v12 badlands: wooded badlands only on the plateau / butte tops (ground above this Y). */
-    private static final double BADLANDS_TOP_Y = 125.0; // v15e: plateau tops ~Y129-142
+    /** v19c: wooded badlands only on the raised hilly zones of the plateau (GenClimate wooded_hills: ~Y150-180;
+     *  the normal plateau stays under ~Y148). */
+    private static final double WOODED_BADLANDS_Y = 152.0;
     /** v16c: desert only below this (smoothed ground; the spot itself may be up to 12 higher). Flat desert is ~Y82-95. */
     private static final double DESERT_MAX_Y = 100.0;
     /** v15 arid side: badlands where the ground (or its ~200-block average) reaches this Y (the plateau is ~Y160-195,
@@ -285,12 +286,15 @@ public final class ElevationBiomes {
                 if (y >= SNOW_MIN + shift + (realMountain ? 0.0 : PLATEAU_SNOW)) return slope(c);
                 ResourceKey<Biome>[] cell = TABLE[c.t][c.h];
                 if (cell == null) return null;
-                // v16: warm-only (no taiga / pine / meadow / windswept) just for hot Mix next to a Dry region
-                boolean warmOnly = c.t >= 4 && WARM[c.h] != null && DryBiomes.dryX(
-                        QuartPos.toBlock(quartX), QuartPos.toBlock(quartZ), sampler) > NEAR_DRY;
-                if (warmOnly) cell = WARM[c.h];
                 int band = yl < LOW_MAX ? 0 : yz < MID_MAX ? 1 : yz < HIGH_MAX + shift ? 2 : 3;
                 if (band == 2 && c.smooth < TAIGA_MIN) band = 1; // too low for the taiga family: forest zone
+                // v16: warm-only (no taiga / pine / meadow / windswept) just for hot Mix next to a Dry region.
+                // 2026-12-05 (user: normal forest grew way above the pine / spruce forests, ~Y240-270 near Dry): only
+                // the low and mid bands. Mountains near Dry do get that high, and WARM had forest on the high and
+                // alpine bands, so forest sat above taiga. Higher up now: taiga family -> meadow -> snow as everywhere.
+                boolean warmOnly = band <= 1 && c.t >= 4 && WARM[c.h] != null && DryBiomes.dryX(
+                        QuartPos.toBlock(quartX), QuartPos.toBlock(quartZ), sampler) > NEAR_DRY;
+                if (warmOnly) cell = WARM[c.h];
                 // steep mountain sides up in the taiga / meadow heights: no normal forest can hold on there →
                 // windswept forest (taiga height, in patches) and windswept hills, one family with the meadow above.
                 // Lower down (birch / forest heights) steep ground keeps its normal biome.
@@ -366,7 +370,8 @@ public final class ElevationBiomes {
                 //     windswept savanna on the mountains (>= Y155) and steep high slopes
                 int side = DryBiomes.slice(quartX, quartZ, sampler);
                 if (side == DryBiomes.BADLANDS) {
-                    if (c.humidity >= DryBiomes.ARID_H && c.surface >= BADLANDS_TOP_Y) return Biomes.WOODED_BADLANDS;
+                    // v19c (user: wooded badlands everywhere on top felt unnatural): only on the raised hills
+                    if (c.surface >= WOODED_BADLANDS_Y) return Biomes.WOODED_BADLANDS;
                     return Biomes.BADLANDS;
                 }
                 // v16c (user: desert mostly flat, never up mountains): desert only on low ground; raised ground on the

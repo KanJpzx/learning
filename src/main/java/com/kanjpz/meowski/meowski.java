@@ -6,7 +6,6 @@ import com.kanjpz.meowski.item.ModItems;
 import com.kanjpz.meowski.worldgen.ModBiomeModifiers;
 import com.kanjpz.meowski.worldgen.feature.ModFeatures;
 import com.kanjpz.meowski.worldgen.predicate.ModBlockPredicates;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -23,7 +22,6 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
@@ -37,6 +35,7 @@ public class meowski {
     public meowski(IEventBus modEventBus, ModContainer modContainer) {
         // Register the commonSetup method for modloading
         TectonicConfigPatcher.applyDesiredSettings();
+        StreamsConfigPatcher.applyDesiredSettings();
 
         modEventBus.addListener(this::commonSetup);
 
@@ -56,10 +55,8 @@ public class meowski {
         ModFeatures.register(modEventBus);
         ModBlockPredicates.register(modEventBus);
         com.kanjpz.meowski.worldgen.tree.ModTrunkPlacerTypes.register(modEventBus);
-        XrayCommand.init(); // /xray: operator-only ore x-ray (ghost glow blocks, announced to everyone)
-
-        // Register the item to a creative tab
-        modEventBus.addListener(this::addCreative);
+        // meowskis:bind / meowskis:bound (compute-once density functions, used by mountain_lift)
+        com.kanjpz.meowski.worldgen.density.BindDensityFunctions.register(modEventBus);
         modEventBus.addListener(this::addSignsToBlockEntityTypes);
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
@@ -73,6 +70,7 @@ public class meowski {
             pot.addPlant(ModBlocks.WILLOW_SAPLING.getId(), ModBlocks.POTTED_WILLOW_SAPLING);
             pot.addPlant(ModBlocks.SWAMP_OAK_SAPLING.getId(), ModBlocks.POTTED_SWAMP_OAK_SAPLING);
             pot.addPlant(ModBlocks.PINE_SAPLING.getId(), ModBlocks.POTTED_PINE_SAPLING);
+            pot.addPlant(ModBlocks.AUTUMN_OAK_SAPLING.getId(), ModBlocks.POTTED_AUTUMN_OAK_SAPLING);
 
             // vanilla saplings grow our trees (single + 2x2 mega) instead of vanilla ones
             com.kanjpz.meowski.worldgen.tree.ModTreeGrowers.useOurGrowersForVanillaSaplings();
@@ -93,24 +91,33 @@ public class meowski {
                 ModBlocks.SWAMP_OAK_HANGING_SIGN.get(), ModBlocks.SWAMP_OAK_WALL_HANGING_SIGN.get(),
                 ModBlocks.PINE_HANGING_SIGN.get(), ModBlocks.PINE_WALL_HANGING_SIGN.get());
     }
-
-    // Add the example block item to the building blocks tab
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if(event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
-            event.accept(ModItems.BLUE_BERRIES);
-        }
+    // You can use SubscribeEvent and let the Event Bus discover methods to call
+    // before any world is created/loaded: on a fresh install Streams has written its config by now
+    @SubscribeEvent
+    public void onServerAboutToStart(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) {
+        StreamsConfigPatcher.applyDesiredSettings();
     }
 
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
 
+    }
+
+    /** Dev only: MEOWSKIS_AUTOCENSUS=<radius> in the environment runs /landcensus at 0 0 on start, then stops the server. */
+    @SubscribeEvent
+    public void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+        String r = System.getenv("MEOWSKIS_AUTOCENSUS");
+        if (r == null || r.isBlank()) return;
+        var server = event.getServer();
+        int radius = Integer.parseInt(r.trim());
+        if (System.getenv("MEOWSKIS_AUTORIVERS") != null) ClimateDebugCommand.riverWidths(server.overworld(), net.minecraft.core.BlockPos.ZERO, radius, m -> {});
+        else ClimateDebugCommand.landCensus(server.overworld(), net.minecraft.core.BlockPos.ZERO, radius, m -> {});
+        server.halt(false);
     }
     // ADD THIS RIGHT HERE, after onServerStarting's closing brace:
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
         ClimateDebugCommand.register(event.getDispatcher());
         ClimateDebugCommand.registerFindDry(event.getDispatcher());
-        XrayCommand.register(event.getDispatcher());
     }
 }

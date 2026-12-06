@@ -39,7 +39,6 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        add(ModBlocks.BLUE_BERRY_BUSH.get(), this::createBerryBushDrops);
        // add(ModBlocks.LILY_PADS.get(), this::createLilyPadsDrops);
 
         // add(ModBlocks.RUBY_ORE.get(),         **single ore drop**
@@ -68,6 +67,7 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
 
         this.dropSelf(ModBlocks.THICK_MOSS.get());
         this.dropSelf(ModBlocks.THICK_MOSS_CARPET.get());
+        this.dropSelf(ModBlocks.FISHING_CAGE.get());
         this.dropSelf(ModBlocks.LILY_PADS.get());
 
         this.add(ModBlocks.CATTAILS.get(),
@@ -124,9 +124,11 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(ModBlocks.PINE_BUTTON.get());
         this.dropSelf(ModBlocks.PINE_SAPLING.get());
         this.dropPottedContents(ModBlocks.POTTED_PINE_SAPLING.get());
-        // autumn oak leaves drop like oak leaves: oak saplings, sticks and apples
+        // autumn oak leaves drop like oak leaves (sticks + apples), but with autumn oak saplings
+        this.dropSelf(ModBlocks.AUTUMN_OAK_SAPLING.get());
+        this.dropPottedContents(ModBlocks.POTTED_AUTUMN_OAK_SAPLING.get());
         this.add(ModBlocks.AUTUMN_OAK_LEAVES.get(), block ->
-                createOakLeavesDrops(block, Blocks.OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
+                createOakLeavesDrops(block, ModBlocks.AUTUMN_OAK_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(ModBlocks.PINE_LEAVES.get(), block ->
                 createLeavesDrops(block, ModBlocks.PINE_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
         this.dropSelf(ModBlocks.PINE_SIGN.get());
@@ -134,26 +136,6 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
     }
 
 
-    private LootTable.Builder createBerryBushDrops(Block block) {
-        HolderLookup.RegistryLookup<Enchantment> registrylookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-        return this.applyExplosionDecay(block, LootTable.lootTable()
-                .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                                .setProperties(StatePropertiesPredicate.Builder.properties()
-                                        .hasProperty(SweetBerryBushBlock.AGE, 3)))
-                        .add(LootItem.lootTableItem(ModItems.BLUE_BERRIES.get())
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F)))
-                                .apply(ApplyBonusCount.addUniformBonusCount(registrylookup.getOrThrow(Enchantments.FORTUNE)))))
-                .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
-                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                                .setProperties(StatePropertiesPredicate.Builder.properties()
-                                        .hasProperty(SweetBerryBushBlock.AGE, 2)))
-                        .add(LootItem.lootTableItem(ModItems.BLUE_BERRIES.get())
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
-                                .apply(ApplyBonusCount.addUniformBonusCount(registrylookup.getOrThrow(Enchantments.FORTUNE))))));
-    }
 
     protected LootTable.Builder createMultipleOreDrops(Block pBlock, Item item, float minDrops, float maxDrops) {
         HolderLookup.RegistryLookup<Enchantment> registrylookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);

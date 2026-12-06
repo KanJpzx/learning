@@ -45,7 +45,7 @@ public final class DryBiomes {
             Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.WINDSWEPT_SAVANNA, Biomes.DESERT,
             Biomes.BADLANDS, Biomes.WOODED_BADLANDS, Biomes.ERODED_BADLANDS);
 
-    public static final double DRY_T = 0.42, DRY_H = -0.37, ARID_H = -0.5; // v15h: rarer (was 0.35 / -0.3)
+    public static final double DRY_T = 0.35, DRY_H = -0.30, ARID_H = -0.5; // 2026-12-05: back to 0.35 / -0.3 (user: Dry too rare); keep in sync with GenClimate
     private static final ResourceKey<NormalNoise.NoiseParameters> KIND_NOISE = ResourceKey.create(Registries.NOISE,
             ResourceLocation.fromNamespaceAndPath("meowskis", "dry_kind"));
 

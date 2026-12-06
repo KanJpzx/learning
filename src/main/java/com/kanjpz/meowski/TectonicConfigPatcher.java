@@ -34,12 +34,14 @@ public class TectonicConfigPatcher {
         // Swamps ~7%; each typically 1-1.8k away, 90% within ~2.7-3.8k (scratch climsim/Sim7.java).
         // 2026-11-27 v6.15: everything ~3x bigger (user: biomes felt too small / chaotic; groups may be further apart):
         // scale 0.2 -> 0.067. Region noises (GenClimate SIZE), patches (ZoneWobble) and continents scaled with it.
-        DESIRED_VALUES.put("temperature_multiplier", "2.2");
+        // 2026-12-05: 0.067 / 2.2 -> 0.09 / 2.6 (user: keep Frozen / Tropical / Dry within 10k; regions ~75% of before).
+        // KEEP IN SYNC with tools/GenClimate.java CLIMATE_SCALE / CLIMATE_MUL (dry_x etc. copy the climate).
+        DESIRED_VALUES.put("temperature_multiplier", "2.6");
         DESIRED_VALUES.put("temperature_offset", "0.0");
-        DESIRED_VALUES.put("temperature_scale", "0.067");
-        DESIRED_VALUES.put("vegetation_multiplier", "2.2");
+        DESIRED_VALUES.put("temperature_scale", "0.09");
+        DESIRED_VALUES.put("vegetation_multiplier", "2.6");
         DESIRED_VALUES.put("vegetation_offset", "0.0");
-        DESIRED_VALUES.put("vegetation_scale", "0.067");
+        DESIRED_VALUES.put("vegetation_scale", "0.09");
 
         // caves
         DESIRED_VALUES.put("carvers_enabled", "true");
@@ -62,7 +64,7 @@ public class TectonicConfigPatcher {
         DESIRED_VALUES.put("river_ice", "false");
         DESIRED_VALUES.put("river_lanterns", "false");
         DESIRED_VALUES.put("rolling_hills", "false");
-        DESIRED_VALUES.put("underground_rivers", "true");
+        DESIRED_VALUES.put("underground_rivers", "false"); // 2026-12-05: off. They follow the surface rivers and showed up as pillars / roofs whenever a river was not dug ~15 deeper; v20 rivers have a fixed shape instead
 
         // experimental
         DESIRED_VALUES.put("alternate_continents_scaling", "true");
@@ -137,10 +139,26 @@ public class TectonicConfigPatcher {
             if (changed) {
                 Files.writeString(configPath, content, StandardCharsets.UTF_8);
                 System.out.println("[Meowskis] Applied Meowskis terrain defaults to tectonic.json.");
+                reloadTectonicConfig();
             }
 
         } catch (IOException e) {
             System.out.println("[Meowskis] Failed to patch tectonic.json: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Tectonic reads tectonic.json into memory when it starts, which is BEFORE we patch it (we load after
+     * Tectonic). Without this, a fresh install would play its first session on Tectonic's defaults.
+     * Reflection, so a Tectonic update that renames this only skips the reload instead of crashing.
+     */
+    private static void reloadTectonicConfig() {
+        try {
+            Object holder = Class.forName("dev.worldgen.tectonic.Tectonic").getField("CONFIG").get(null);
+            holder.getClass().getMethod("load").invoke(holder);
+            System.out.println("[Meowskis] Reloaded Tectonic config.");
+        } catch (Throwable t) {
+            System.out.println("[Meowskis] Could not reload Tectonic config (applies next launch): " + t);
         }
     }
 }

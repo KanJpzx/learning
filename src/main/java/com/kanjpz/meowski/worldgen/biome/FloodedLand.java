@@ -73,9 +73,8 @@ public final class FloodedLand {
             if (ocean != null) return ocean;
         }
         if (isFrozen(picked) && frozenRiver != null) return frozenRiver;
-        // big standalone water on land is a lake, not a river (falls back to river if the lake biome is missing)
-        Holder<Biome> lake = biomes.get(ModBiomes.LAKE);
-        return lake != null ? lake : river;
+        // big standalone water on land: river biome (2026-12-05: the meowskis:lake biome was removed, user request)
+        return river;
     }
 
     /** How far out (in quarts, 4 blocks each) the size check looks: 6 quarts = 24 blocks. */
@@ -96,13 +95,23 @@ public final class FloodedLand {
         return false;
     }
 
-    /** Real sea floor (well below sea level) within ~128 blocks in any of 8 directions. */
+    /** Continentalness below this is open sea (MeowskiBiomeBuilder's OCEAN band ends here; COAST starts). */
+    private static final double SEA_CONTINENTALNESS = -0.19;
+
+    /**
+     * Open sea within ~128 blocks in any of 8 directions: real sea floor (well below sea level) AND sea by the climate.
+     * 2026-12-05: the climate check is new. Our big rivers are dug ~10-15 blocks deep, so a river bed alone counted as
+     * "sea floor" and the river (and the flooded land along it) became ocean: warm ocean in hot rivers.
+     */
     private static boolean nearSea(int quartX, int quartZ, Climate.Sampler sampler) {
         for (int r = 16; r <= 32; r += 16) { // 64 and 128 blocks
             int d = (int) Math.round(r * 0.7071);
             int[][] dirs = {{r, 0}, {-r, 0}, {0, r}, {0, -r}, {d, d}, {d, -d}, {-d, d}, {-d, -d}};
             for (int[] o : dirs) {
-                if (estimatedSurface(quartX + o[0], quartZ + o[1], sampler) < SEA_FLOOR) return true;
+                int qx = quartX + o[0], qz = quartZ + o[1];
+                double c = sampler.continentalness().compute(new DensityFunction.SinglePointContext(
+                        QuartPos.toBlock(qx), 0, QuartPos.toBlock(qz)));
+                if (c < SEA_CONTINENTALNESS && estimatedSurface(qx, qz, sampler) < SEA_FLOOR) return true;
             }
         }
         return false;

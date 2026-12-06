@@ -24,6 +24,7 @@ public class ModTreeGrowers {
     // ---------------- our woods ----------------
     public static final TreeGrower WILLOW = grower("willow", null, ModConfiguredFeatures.WILLOW_KEY, null);
     public static final TreeGrower SWAMP_OAK = grower("swamp_oak", null, ModConfiguredFeatures.SWAMP_OAK_KEY, null);
+    public static final TreeGrower AUTUMN_OAK = grower("autumn_oak", null, ModConfiguredFeatures.AUTUMN_OAK_KEY, null);
     public static final TreeGrower PINE = grower("pine", ModTreePresets.MEGA_PINE, ModTreePresets.PINE, null);
 
     // ---------------- vanilla woods ----------------

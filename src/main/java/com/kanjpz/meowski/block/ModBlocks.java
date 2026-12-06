@@ -44,8 +44,6 @@ public class ModBlocks {
                     )
             );
 
-    public static final DeferredBlock<Block> BLUE_BERRY_BUSH = BLOCKS.register("blue_berry_bush",
-        () -> new BlueBerryBushBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH)));
 
     //public static final DeferredBlock<LilyPadsBlock> LILY_PADS =
             //BLOCKS.register("lily_pads",
@@ -390,6 +388,12 @@ public class ModBlocks {
     // yellow autumn oak leaves (vanilla oak leaf texture, fixed golden tint in MeowskiClient)
     public static final DeferredBlock<Block> AUTUMN_OAK_LEAVES = registerBlock("autumn_oak_leaves",
             () -> new ModLeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)));
+    // autumn oak sapling: grows the autumn oak (oak logs + autumn leaves); dropped by autumn oak leaves
+    public static final DeferredBlock<Block> AUTUMN_OAK_SAPLING = registerBlock("autumn_oak_sapling",
+            () -> new SaplingBlock(ModTreeGrowers.AUTUMN_OAK, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING)));
+    public static final DeferredBlock<Block> POTTED_AUTUMN_OAK_SAPLING = BLOCKS.register("potted_autumn_oak_sapling",
+            () -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, AUTUMN_OAK_SAPLING,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_OAK_SAPLING)));
     public static final DeferredBlock<Block> PINE_SAPLING = registerBlock("pine_sapling",
             () -> new SaplingBlock(ModTreeGrowers.PINE, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING)));
     public static final DeferredBlock<Block> POTTED_PINE_SAPLING = BLOCKS.register("potted_pine_sapling",
@@ -406,6 +410,13 @@ public class ModBlocks {
     public static final DeferredBlock<WallHangingSignBlock> PINE_WALL_HANGING_SIGN = BLOCKS.register("pine_wall_hanging_sign",
             () -> new WallHangingSignBlock(PINE_WOOD_TYPE,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WALL_HANGING_SIGN).dropsLike(PINE_HANGING_SIGN.get())));
+
+    public static final DeferredBlock<FishingCageBlock> FISHING_CAGE = registerBlock("fishing_cage",
+            () -> new FishingCageBlock(BlockBehaviour.Properties.of()
+                    .strength(1.5F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()
+                    .ignitedByLava()));
 
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);

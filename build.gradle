@@ -40,6 +40,18 @@ repositories {
             includeGroup "maven.modrinth"
         }
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "CurseMaven"
+                url = "https://cursemaven.com"
+            }
+        }
+
+        filter {
+            includeGroup "curse.maven"
+        }
+    }
 }
 
 base {
@@ -72,6 +84,8 @@ neoForge {
 
         server {
             server()
+            // own folder: run/mods holds client-only mods (Sodium, Iris...) that crash a dedicated server
+            gameDirectory = project.file('run-server')
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
@@ -132,6 +146,9 @@ dependencies {
 
     // Lithostitched - required by Tectonic
     implementation "maven.modrinth:XaDC71GB:qPASucBM"
+
+    // Streams Reflowing - required (rivers)
+    implementation "curse.maven:streams-reflowing-1581408:9639263"
 
 }
 
