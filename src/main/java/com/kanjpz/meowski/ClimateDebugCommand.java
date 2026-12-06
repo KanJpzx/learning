@@ -223,19 +223,6 @@ public class ClimateDebugCommand {
                 if (len + 4 < best) { best = len + 4; bestA = a; }
             }
             if (best < 400) widths.add(best);
-            if (best < 400 && best < 40 && System.getenv("MEOWSKIS_AUTORIVERS") != null) {
-                double sideMax = 0;
-                for (int d = 0; d < 16; d += 4) { double a = Math.PI * d / 16;
-                    for (int sgn = -1; sgn <= 1; sgn += 2) sideMax = Math.max(sideMax, com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(
-                            QuartPos.fromBlock((int) (x + sgn * Math.cos(a) * 60)), QuartPos.fromBlock((int) (z + sgn * Math.sin(a) * 60)), sampler)); }
-                DensityFunction.SinglePointContext pc = new DensityFunction.SinglePointContext(x, 0, z);
-                org.slf4j.LoggerFactory.getLogger("meowski-census").info(String.format(java.util.Locale.ROOT, "narrow %d at %d %d: C %.3f, highest ground 60 out %.0f | river_dist %.1f rel %.1f ridge %.4f", best, x, z, cont, sideMax, wired(level, "border/river_dist").compute(pc), wired(level, "border/river_rel").compute(pc), wired(level, "tectonic:__constants/noise/ridge").compute(pc)));
-                StringBuilder prof = new StringBuilder("   across:");
-                for (int t = -48; t <= 48; t += 8) { int px = (int) Math.round(x + Math.cos(bestA) * t), pz = (int) Math.round(z + Math.sin(bestA) * t); var c2 = new DensityFunction.SinglePointContext(px, 0, pz);
-                    prof.append(String.format(java.util.Locale.ROOT, " [%d: rel %.0f Y%.0f]", t, wired(level, "border/river_rel").compute(c2), com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(QuartPos.fromBlock(px), QuartPos.fromBlock(pz), sampler))); }
-                org.slf4j.LoggerFactory.getLogger("meowski-census").info(prof.toString());
-                org.slf4j.LoggerFactory.getLogger("meowski-census").info(String.format(java.util.Locale.ROOT, "   offset/final %.3f (Y%.0f) | raw_continents %.3f | badlands_mask %.2f | est Y%.1f", wired(level, "tectonic:terrain_spline/offset/final").compute(pc), 128 * (1 + wired(level, "tectonic:terrain_spline/offset/final").compute(pc)), wired(level, "tectonic:noise/raw_continents").compute(pc), wired(level, "border/badlands_mask").compute(pc), com.kanjpz.meowski.worldgen.biome.FloodedLand.estimatedSurface(QuartPos.fromBlock(x), QuartPos.fromBlock(z), sampler)));
-            }
         }
         java.util.Collections.sort(widths);
         var log = org.slf4j.LoggerFactory.getLogger("meowski-census");

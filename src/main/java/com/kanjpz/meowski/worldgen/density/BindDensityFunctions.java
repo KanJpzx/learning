@@ -169,19 +169,51 @@ public final class BindDensityFunctions {
             double prev = 0;
             for (double r = st; r <= SEARCH; r += r < 6 * st ? st : 2 * st) { // fine near the line, coarser further out
                 int n = Math.max(12, (int) Math.ceil(2 * Math.PI * r / 8.0));
-                double nearest = Double.MAX_VALUE;
+                double nearest = Double.MAX_VALUE, bestA = 0;
                 for (int i = 0; i < n; i++) {
                     double a = 2 * Math.PI * i / n;
                     double w = at((int) Math.round(x + r * Math.cos(a)), y, (int) Math.round(z + r * Math.sin(a)));
                     if ((w >= 0) != pos) {
                         // crossed between prev and r: linear guess along this ray
-                        nearest = Math.min(nearest, prev + (r - prev) * Math.abs(v) / (Math.abs(v) + Math.abs(w) + 1.0e-12));
+                        double d = prev + (r - prev) * Math.abs(v) / (Math.abs(v) + Math.abs(w) + 1.0e-12);
+                        if (d < nearest) {
+                            nearest = d;
+                            bestA = a;
+                        }
                     }
                 }
-                if (nearest != Double.MAX_VALUE) return nearest;
+                if (nearest != Double.MAX_VALUE) return refine(x, y, z, nearest, bestA, st);
                 prev = r;
             }
             return FAR;
+        }
+
+        /**
+         * v20b (2026-12-06, user: river banks had sharp corners): the ring search only knows the line to a few blocks and
+         * in a few directions, so the distance came out in angular pieces. Starting from that guess, walk to the true
+         * closest point: project onto the line (Newton step along the gradient), then slide along the line until the
+         * offset to (x, z) is square to it. Falls back to the guess if this goes anywhere strange.
+         */
+        private double refine(int x, int y, int z, double guess, double a, double st) {
+            double qx = x + guess * Math.cos(a), qz = z + guess * Math.sin(a);
+            for (int it = 0; it < 3; it++) {
+                int ix = (int) Math.round(qx), iz = (int) Math.round(qz);
+                double gx = (at(ix + 4, y, iz) - at(ix - 4, y, iz)) / 8.0, gz = (at(ix, y, iz + 4) - at(ix, y, iz - 4)) / 8.0;
+                double g2 = gx * gx + gz * gz;
+                if (g2 < 1.0e-14) return guess;
+                double v0 = at(ix, y, iz);
+                // slide along the line (tangent t) so q - p is perpendicular to it
+                double g = Math.sqrt(g2), tx = -gz / g, tz = gx / g;
+                double along = (qx - x) * tx + (qz - z) * tz;
+                qx -= along * tx;
+                qz -= along * tz;
+                // then back onto the line (linear value at the exact, non-integer point)
+                double vq = v0 + gx * (qx - ix) + gz * (qz - iz);
+                qx -= vq * gx / g2;
+                qz -= vq * gz / g2;
+            }
+            double d = Math.sqrt((qx - x) * (qx - x) + (qz - z) * (qz - z));
+            return Double.isFinite(d) && d <= guess + 2 * st ? d : guess;
         }
 
         private double at(int x, int y, int z) {

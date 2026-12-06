@@ -1400,3 +1400,17 @@ Canyons wider (main floor half 0.036 ~45 wide, rim 0.11; side 0.075/0.022), widt
 
 ## v20 rivers (2026-12-05)
 Every lowland Tectonic river shaped by real width: meowskis:line_distance (ring search for the ridge zero line) -> river_rel; bed Y50 centre, edge Y61, banks held Y65 out to 40 blocks (fills too-wide rivers), half width 20-26 (river_width -9). Measured (riverWidths probe, 2 seeds): median 48-52, ~90% within 40-60. Tectonic underground_rivers turned OFF (they caused the pillar bug; RIVER_DEEPEN no longer used). Badlands river canyon uses river_rel too. Streams Reflowing streams unchanged (smaller tributaries).
+
+## v20b (2026-12-06) smooth river banks + canyon rims
+- User: river banks are sharp cuts / angular, same on badlands canyon walls.
+- River ceiling no longer jumps to "no cap" 4 blocks from the water: gentle bank slope (~Y67 at water, ~Y87 50 out, ~Y109 90 out).
+- New GenClimate.smooth(): splines with monotone slopes instead of flat tangents (no mini-terraces). Used for river ceiling, badlands river valley, stepped() and canyon().
+- stepped()/canyon(): rounded shoulder before the first cliff (rim ~15-20% wider). Benches kept.
+- line_distance: ring-search guess refined to the true closest point (slide along tangent + Newton onto the line), so shorelines curve instead of angular pieces.
+
+## v21 (2026-12-06) back to Tectonic's rivers
+- User: v20/v20b rivers too chaotic / sharp; let Tectonic make the rivers, set up the conditions instead of forcing them.
+- Checked Tectonic: ridge noise = firstOctave -8, amplitudes [1,2,1], ridge_scale 0.2 -> already smooth (smallest wiggle ~320 blocks). The sharp look was the v20 distance shaping.
+- river() now: only digs Tectonic's channel RIVER_DEEPEN 0.07 (~9 blocks) deeper, as a smooth spline on ridges_folded (0 at RIVER_HALF 0.1). Lowland / land / not badlands / blend masks unchanged.
+- river_dist / river_rel defs removed (no line_distance cost). Badlands river canyon back on ridges_folded (core 0.03-0.07, valley out to 0.4).
+- Width is Tectonic's again (not a strict 40-60). Underground rivers stay off.

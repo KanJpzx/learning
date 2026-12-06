@@ -73,7 +73,9 @@ public class GenClimate {
     // 2026-12-05: 0.07 was tried (user: rivers too deep) and REVERTED: Tectonic's underground rivers (water ~Y63, pillars +
     // roof) follow the same paths; only a ~15-block-deep surface river cuts through them, shallower ones left pillars,
     // roof bits and flooded tunnels under plains / forests / taiga along every river
-    static final double RIVER_DEEPEN = 0.12, RIVER_HALF = 0.1, RIVER_LOW = -0.5, RIVER_HIGH = -0.4;
+    // v21 (2026-12-06): underground rivers are OFF now (TectonicConfigPatcher), so no 15-block trench is needed: 0.07 = ~9
+    // blocks deeper in the middle, smooth up to the banks
+    static final double RIVER_DEEPEN = 0.07, RIVER_HALF = 0.1, RIVER_LOW = -0.5, RIVER_HIGH = -0.4;
     /** v6.20: world 82 scan showed big Tectonic rivers (100+ wide, flat bed Y54) NOT deepened. Likely cause: the land
      *  mask needed raw_continents >= 0, but Tectonic land starts at ~-0.155 and big rivers widen out across that coastal
      *  lowland. Now only real sea (< RIVER_SEA) is excluded; the channel covers the whole flat bed (full depth to
@@ -275,12 +277,6 @@ public class GenClimate {
                         {0.22, 0}, {0.28, 0.33}, {0.34, 0.38}, {0.4, 0.72}, {0.44, 0.76}, {0.5, 1}}),
                 spline(noise("meowskis:buttes"), new double[][]{{0.45, 1}, {0.55, 0}})); // buttes stand in the basins
         def("canyons", max(max(main, side), max(gully, basin)));
-        // v20 (2026-12-05, user: rivers always 40-60 wide, for ships): real distance in blocks to Tectonic's river
-        // line (the ridge noise's zero line; meowskis:line_distance: ring search for the zero line, every 6 blocks near it), and the river's half
-        // width (20-30 blocks, river_width noise). rel = blocks beyond the water edge (negative = in the water).
-        def("river_dist", "{\"type\": \"meowskis:line_distance\", \"argument\": \"tectonic:__constants/noise/ridge\", \"step\": 6}");
-        def("river_rel", sub("meowskis:border/river_dist",
-                spline(noise("meowskis:river_width"), new double[][]{{-0.4, RIVER_MIN_HALF}, {0.4, RIVER_MAX_HALF}})));
 
         Path mod = root.resolve("lithostitched/worldgen_modifier");
         // v13: the climate wrappers never took effect and the climate stays Tectonic's: remove them
@@ -372,10 +368,11 @@ public class GenClimate {
         // v19b (2026-12-05, user: badlands must always bow to rivers): along Tectonic's rivers (ridges_folded near 0,
         // the same line the river biome uses) the plateau opens into a wide stepped river canyon down to the floor,
         // and the channel itself goes down to Tectonic's own river bed (at most RIVER_BED), so a river always flows
-        // v20: in blocks beyond the water edge (river_rel): water 40-60 wide, ~150-block stepped canyon around it
-        String rel = "meowskis:border/river_rel";
-        String valley = spline(rel, new double[][]{{8, 1}, {25, 0.75}, {38, 0.7}, {60, 0.38}, {72, 0.33}, {100, 0}});
-        String core = spline(rel, new double[][]{{-6, 1}, {4, 0}});
+        // (v20 used a distance in blocks here; v21 is back on the noise)
+        // v21: back on Tectonic's river noise (ridges_folded; ~0.06 = the water edge), no distance measuring
+        String rel = "tectonic:noise/continent/ridges_folded";
+        String valley = smooth(rel, new double[][]{{0.07, 1}, {0.12, 0.75}, {0.17, 0.7}, {0.26, 0.38}, {0.3, 0.33}, {0.4, 0}});
+        String core = smooth(rel, new double[][]{{0.03, 1}, {0.07, 0}});
         // result = kc x min(b, RIVER_BED) + (1 - kc) x (plateau with canyons cut in); BOUND is single-level, so b is
         // only used outside the inner bind (a bind's value is computed before its own push)
         String kc = mul(k, core);
@@ -392,20 +389,15 @@ public class GenClimate {
     /** Desert: everything above DESERT_LEVEL squashed (offset - k x squash x max(0, offset - level)). */
     /** Big rivers: dig the channel centre down (see RIVER_DEEPEN). */
     static String river(String base, String marker) {
-        // v20 (2026-12-05): every lowland river is shaped by its real width: water 40-60 wide (RIVER_MIN/MAX_HALF),
-        // bed ~Y50 in the middle rising to ~Y61 at the water edge (CEILING: carves a too-narrow river wider), and the
-        // banks just outside held at ~Y65 for 40 blocks (FLOOR: fills a too-wide river in). Same mask as before: on land
-        // (fades out towards the sea: river mouths open up), where Tectonic's ground is river-valley low, never on the
-        // badlands plateau (badlands() cuts its own river canyon) and not in old chunks. Needs Tectonic's underground
-        // rivers OFF (TectonicConfigPatcher): they follow the same lines and the old fix (dig 15 deeper) is gone.
-        String rel = "meowskis:border/river_rel";
-        // "valley low": Tectonic's own ground here up to ~Y73 = full, fading out by ~Y88 (a river line under hills /
-        // mountains is left alone). Blended (base + k x (shaped - base)), so partial k never snaps.
-        String k = mul(mul(mul(ramp(marker, RIVER_SHAPE_HIGH, RIVER_SHAPE_LOW), ramp("tectonic:noise/raw_continents", RIVER_SEA_FROM, RIVER_SEA)), "tectonic:blend_alpha"),
+        // v21 (2026-12-06, user: v20 rivers too chaotic / sharp, "let Tectonic generate the rivers"): no more distance
+        // measuring. Tectonic makes the river (its valley along the ridge noise zero line, which is smooth: curves of
+        // 300+ blocks); we only dig its channel a bit deeper for boats, as a smooth function of the same noise, so the
+        // shape follows Tectonic's river exactly. Same mask: lowland, on land, not badlands (own canyon), new chunks.
+        String folded = "tectonic:noise/continent/ridges_folded";
+        String k = mul(mul(mul(ramp(marker, RIVER_HIGH, RIVER_LOW), ramp("tectonic:noise/raw_continents", RIVER_SEA_FROM, RIVER_SEA)), "tectonic:blend_alpha"),
                 sub(c(1), "meowskis:border/badlands_mask"));
-        String ceil = spline(rel, new double[][]{{-12, RIVER_BED_CENTER}, {-4, -0.555}, {0, -0.516}, {4, -0.496}, {8, 4}});
-        String floor = spline(rel, new double[][]{{0, -3}, {4, -0.48}, {40, -0.48}, {60, -3}});
-        return bind(base, b -> add(b, mul(k, sub(max(floor, min(b, ceil)), b))));
+        String deep = smooth(folded, new double[][]{{0, RIVER_DEEPEN}, {RIVER_HALF * 0.5, RIVER_DEEPEN * 0.7}, {RIVER_HALF, 0}});
+        return sub(base, mul(k, deep));
     }
     /** v17 (2026-12-02, user: "beaches slope down smoothly into the ocean, like D-day"): Tectonic's coast drops from
      *  land to a Y~45 shelf inside a thin continentalness band (-0.195 .. -0.155), so shores are steps / walls. Clamp the
@@ -441,17 +433,21 @@ public class GenClimate {
     }
     /** Stepped canyon cross-section: plateau (0) -> cliff -> bench -> cliff -> bench -> slope -> flat floor (1). */
     static String stepped(String n, double half, double floor) {
-        double[][] w = {{1.0, 0}, {0.82, 0.33}, {0.64, 0.38}, {0.5, 0.7}, {0.34, 0.75}};
+        // v20b (user: canyon edges are sharp cuts): a rounded shoulder (1.15 .. 0.95) before the first cliff, and
+        // smooth slopes (no flat tangent at every point), the benches are kept
+        double[][] w = {{1.15, 0}, {0.95, 0.1}, {0.8, 0.34}, {0.64, 0.4}, {0.5, 0.7}, {0.34, 0.76}};
         java.util.List<double[]> pts = new java.util.ArrayList<>();
         for (double[] p : w) pts.add(new double[]{-p[0] * half, p[1]});
         pts.add(new double[]{-floor, 1});
         pts.add(new double[]{floor, 1});
         for (int i = w.length - 1; i >= 0; i--) pts.add(new double[]{w[i][0] * half, w[i][1]});
-        return spline(n, pts.toArray(new double[0][]));
+        return smooth(n, pts.toArray(new double[0][]));
     }
-    /** Canyon cross-section on a noise: 1 on the flat floor (|n| < floor), steep walls out to 0 at |n| = half. */
+    /** Canyon cross-section on a noise: 1 on the flat floor (|n| < floor), steep walls out to 0 at |n| = half.
+     *  v20b: rounded rim (a shoulder from 1.2 x half down to 0.15 at 0.9 x half). */
     static String canyon(String n, double half, double floor) {
-        return spline(n, new double[][]{{-half, 0}, {-floor, 1}, {floor, 1}, {half, 0}});
+        double sh = 1.2 * half, s = 0.9 * half;
+        return smooth(n, new double[][]{{-sh, 0}, {-s, 0.15}, {-floor, 1}, {floor, 1}, {s, 0.15}, {sh, 0}});
     }
 
     /** Smooth spline through {location, value[, derivative]} points (flat tangent if none given). */
@@ -463,6 +459,21 @@ public class GenClimate {
             sb.append("{\"location\": ").append(c(pts[i][0])).append(", \"derivative\": ").append(c(d)).append(", \"value\": ").append(c(pts[i][1])).append("}");
         }
         return sb.append("]}}").toString();
+    }
+    /** v20b: spline with monotone slopes at the inner points (no flat tangent = no little step at every point); a
+     *  point between a rise and a fall (or next to a flat part) stays flat. Ends are flat. */
+    static String smooth(String coord, double[][] pts) {
+        double[][] out = new double[pts.length][];
+        for (int i = 0; i < pts.length; i++) {
+            double d = 0;
+            if (i > 0 && i < pts.length - 1) {
+                double s0 = (pts[i][1] - pts[i - 1][1]) / (pts[i][0] - pts[i - 1][0]);
+                double s1 = (pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]);
+                if (s0 * s1 > 0) d = 2 / (1 / s0 + 1 / s1); // harmonic mean: never overshoots
+            }
+            out[i] = new double[]{pts[i][0], pts[i][1], d};
+        }
+        return spline(coord, out);
     }
     /** A region / range noise, sampled SIZE times bigger. */
     static String big(String id) {
