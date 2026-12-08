@@ -39,3 +39,5 @@ run/
 repo/
 !**/src/**/repo/
 run-server/
+
+bench-results/
