@@ -1414,3 +1414,43 @@ Every lowland Tectonic river shaped by real width: meowskis:line_distance (ring 
 - river() now: only digs Tectonic's channel RIVER_DEEPEN 0.07 (~9 blocks) deeper, as a smooth spline on ridges_folded (0 at RIVER_HALF 0.1). Lowland / land / not badlands / blend masks unchanged.
 - river_dist / river_rel defs removed (no line_distance cost). Badlands river canyon back on ridges_folded (core 0.03-0.07, valley out to 0.4).
 - Width is Tectonic's again (not a strict 40-60). Underground rivers stay off.
+- v21 also: ClimateDebugCommand riverWidths "narrow" debug logging removed (it read river_dist / river_rel). The
+  meowskis:line_distance type is still registered in BindDensityFunctions (unused, kept for later), and the
+  meowskis:river_width noise + RIVER_MIN/MAX_HALF, RIVER_BED_CENTER, RIVER_SHAPE_* constants are unused.
+- User verdict: "its perfect". Not committed yet at the end of the session (2026-12-06).
+
+## Session 2026-12-05 / 06: other changes and results
+- Fossils: data/meowskis/worldgen/structure/desert_fossil.json biomes = only minecraft:desert (they floated in
+  badlands canyons). ModBiomeModifiers comment updated.
+- Deep oceans (v19) built and reverted; beach() then removed from mountain_lift (still in GenClimate, unused).
+  Ocean biome bands back to vanilla in MeowskiBiomeBuilder (DEEP_OCEAN -1.05..-0.455, OCEAN -0.455..-0.19).
+- Wooded badlands: ElevationBiomes WOODED_BADLANDS_Y = 152 (BADLANDS_TOP_Y removed).
+- Land / ocean census (real mods, 16k radius): seed 12345 land 35.5 %, ocean 60.6 %; seed 777 land 38.0 %,
+  ocean 58.1 %; rivers / lakes ~3.9 %. More land near 0,0.
+
+## Test tooling (how the numbers above were made)
+- /landcensus [radius]: land / shallow + deep ocean / rivers-lakes per ring (2k/5k/10k/20k/40k), samples every 128
+  (256 past 20k).
+- Headless: run-server (port 25599, max-tick-time -1, level-seed in server.properties) with env
+  MEOWSKIS_AUTOCENSUS=<radius> -> runs the census on server start and halts; plus MEOWSKIS_AUTORIVERS=1 -> river width
+  probe (river biome points every 96 blocks, shortest water chord of 16 directions) instead.
+- Run ./gradlew --no-daemon runServer in the FOREGROUND (background runs get killed by the memory reaper; ~2.5-3.5 GB
+  free while the IntelliJ client is open). Don't run long tests while the user is playing; stop the server only by a
+  jcmd-verified PID (user.dir = run-server).
+
+## Ideas discussed, not done (user: discuss first)
+- Performance (goal ~25 %): profile chunk generation first (JFR on the test server, fixed area), then fix the top
+  costs. Suspects: FloodedLand.estimatedSurface probes (up to ~24 per biome quart), anything evaluated per Y that only
+  needs per column. The deeper / taller world is a fixed cost, leave it.
+- Boat travel: rivers fade out where Tectonic ground is above ~Y88, so a river can end inland. Option: let big rivers
+  cut gorges through hills so they stay connected to the sea.
+- "Rivers 2.0": real traced river paths (source -> downhill -> merge -> sea) stored as curves per region; exact widths,
+  narrow upstream / wide at the mouth, always reach the sea, smooth. Big project; also a good base for roads / cities.
+- Ridge noise tuning (data/tectonic/worldgen/noise/parameter/ridge.json, [1,2,1] at -8): not needed, it is smooth.
+
+## v21b (2026-12-06) rivers fully reverted to pre-v20
+- User: v20 and v21 both break terrain; wants the normal Tectonic rivers (wide and thin) with underground rivers.
+- river() restored exactly from commit 5484c77 (channel spline on ridges_folded, RIVER_DEEPEN 0.12 = ~15 blocks).
+- TectonicConfigPatcher: underground_rivers "true" again.
+- Kept: badlands river canyon on ridges_folded (v21 values), smooth() canyon rims (v20b), fossils, wooded badlands.
+- Not tested in game (user has no IntelliJ on their own PC right now). Build OK.

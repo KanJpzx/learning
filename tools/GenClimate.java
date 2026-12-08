@@ -73,9 +73,8 @@ public class GenClimate {
     // 2026-12-05: 0.07 was tried (user: rivers too deep) and REVERTED: Tectonic's underground rivers (water ~Y63, pillars +
     // roof) follow the same paths; only a ~15-block-deep surface river cuts through them, shallower ones left pillars,
     // roof bits and flooded tunnels under plains / forests / taiga along every river
-    // v21 (2026-12-06): underground rivers are OFF now (TectonicConfigPatcher), so no 15-block trench is needed: 0.07 = ~9
-    // blocks deeper in the middle, smooth up to the banks
-    static final double RIVER_DEEPEN = 0.07, RIVER_HALF = 0.1, RIVER_LOW = -0.5, RIVER_HIGH = -0.4;
+    // 2026-12-06: back to 0.12 with underground rivers on again (v21 0.07 without them reverted, user)
+    static final double RIVER_DEEPEN = 0.12, RIVER_HALF = 0.1, RIVER_LOW = -0.5, RIVER_HIGH = -0.4;
     /** v6.20: world 82 scan showed big Tectonic rivers (100+ wide, flat bed Y54) NOT deepened. Likely cause: the land
      *  mask needed raw_continents >= 0, but Tectonic land starts at ~-0.155 and big rivers widen out across that coastal
      *  lowland. Now only real sea (< RIVER_SEA) is excluded; the channel covers the whole flat bed (full depth to
@@ -389,15 +388,12 @@ public class GenClimate {
     /** Desert: everything above DESERT_LEVEL squashed (offset - k x squash x max(0, offset - level)). */
     /** Big rivers: dig the channel centre down (see RIVER_DEEPEN). */
     static String river(String base, String marker) {
-        // v21 (2026-12-06, user: v20 rivers too chaotic / sharp, "let Tectonic generate the rivers"): no more distance
-        // measuring. Tectonic makes the river (its valley along the ridge noise zero line, which is smooth: curves of
-        // 300+ blocks); we only dig its channel a bit deeper for boats, as a smooth function of the same noise, so the
-        // shape follows Tectonic's river exactly. Same mask: lowland, on land, not badlands (own canyon), new chunks.
-        String folded = "tectonic:noise/continent/ridges_folded";
-        String k = mul(mul(mul(ramp(marker, RIVER_HIGH, RIVER_LOW), ramp("tectonic:noise/raw_continents", RIVER_SEA_FROM, RIVER_SEA)), "tectonic:blend_alpha"),
-                sub(c(1), "meowskis:border/badlands_mask"));
-        String deep = smooth(folded, new double[][]{{0, RIVER_DEEPEN}, {RIVER_HALF * 0.5, RIVER_DEEPEN * 0.7}, {RIVER_HALF, 0}});
-        return sub(base, mul(k, deep));
+        // 2026-12-06 (user: v20 / v21 rivers broke terrain): REVERTED to the pre-v20 river (commit 5484c77): Tectonic's
+        // own rivers, the channel dug RIVER_DEEPEN deeper, Tectonic underground rivers ON again (that is why it's ~15)
+        String channel = spline("tectonic:noise/continent/ridges_folded", new double[][]{{0, 1}, {RIVER_HALF * 0.5, 0.9, -6}, {RIVER_HALF, 0}});
+        String k = mul(mul(mul(mul(channel, ramp(marker, RIVER_HIGH, RIVER_LOW)), ramp("tectonic:noise/raw_continents", RIVER_SEA_FROM, RIVER_SEA)), "tectonic:blend_alpha"),
+                sub(c(1), "meowskis:border/badlands_mask")); // v7: no river trenches through the badlands plateau
+        return sub(base, mul(c(RIVER_DEEPEN), k));
     }
     /** v17 (2026-12-02, user: "beaches slope down smoothly into the ocean, like D-day"): Tectonic's coast drops from
      *  land to a Y~45 shelf inside a thin continentalness band (-0.195 .. -0.155), so shores are steps / walls. Clamp the

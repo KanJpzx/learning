@@ -119,5 +119,6 @@ public class meowski {
     public void onRegisterCommands(RegisterCommandsEvent event) {
         ClimateDebugCommand.register(event.getDispatcher());
         ClimateDebugCommand.registerFindDry(event.getDispatcher());
+        FlySpeedCommand.register(event.getDispatcher());
     }
 }

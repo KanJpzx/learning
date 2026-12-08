@@ -64,7 +64,7 @@ public class TectonicConfigPatcher {
         DESIRED_VALUES.put("river_ice", "false");
         DESIRED_VALUES.put("river_lanterns", "false");
         DESIRED_VALUES.put("rolling_hills", "false");
-        DESIRED_VALUES.put("underground_rivers", "false"); // 2026-12-05: off. They follow the surface rivers and showed up as pillars / roofs whenever a river was not dug ~15 deeper; v20 rivers have a fixed shape instead
+        DESIRED_VALUES.put("underground_rivers", "true"); // 2026-12-06: back on (v20 / v21 with them off reverted, user)
 
         // experimental
         DESIRED_VALUES.put("alternate_continents_scaling", "true");
